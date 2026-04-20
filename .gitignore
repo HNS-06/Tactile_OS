@@ -1,0 +1,12 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# Temporary / Helper Scripts
+patch.js
+patch_fs.js
+fix_syntax.js
+test.js
+
+# Env files
+.env

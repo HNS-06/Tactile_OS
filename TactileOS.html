@@ -1,0 +1,2593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TactileOS — Next Generation Desktop</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@300;400;500;700&family=Manrope:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<style>
+:root {
+  --primary: #0040e0;
+  --primary-dark: #002aad;
+  --primary-light: #3d6bff;
+  --accent: #c24100;
+  --surface: #f7f9fe;
+  --surface-high: #ebeef3;
+  --surface-highest: #dfe3e8;
+  --on-surface: #181c20;
+  --on-surface-dim: #434656;
+  --outline: #747688;
+  --outline-light: #c4c5d9;
+  --success: #1a7a4a;
+  --warning: #b45309;
+  --error: #ba1a1a;
+  --white: #ffffff;
+  --black: #000000;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+  --shadow-hard: 0 6px 0 0 rgba(24,28,32,0.10);
+  --shadow-hard-blue: 0 6px 0 0 rgba(0,64,224,0.18);
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body: 'Manrope', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --taskbar-h: 56px;
+  --topbar-h: 60px;
+  --sidebar-w: 72px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--surface);
+  color: var(--on-surface);
+  background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+  background-size: 24px 24px;
+  user-select: none;
+}
+
+/* ====== SCROLLBAR ====== */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--outline-light); border-radius: 99px; }
+
+/* ====== TOPBAR ====== */
+#topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  height: var(--topbar-h);
+  display: flex; align-items: flex-end; padding: 0 20px 8px;
+  pointer-events: none;
+}
+#topbar-inner {
+  pointer-events: all;
+  width: 100%; max-width: 960px; margin: 0 auto;
+  background: rgba(255,255,255,0.88);
+  backdrop-filter: blur(20px);
+  border: 2px solid var(--on-surface);
+  border-radius: var(--radius-full);
+  padding: 0 20px;
+  height: 44px;
+  display: flex; align-items: center; justify-content: space-between;
+  box-shadow: var(--shadow-hard);
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+#topbar-inner:hover { transform: translateY(-1px); box-shadow: 0 8px 0 0 rgba(24,28,32,0.10); }
+
+.topbar-brand {
+  font-family: var(--font-display);
+  font-weight: 900; font-size: 16px;
+  color: var(--primary); letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.topbar-search {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--surface-high); border-radius: var(--radius-full);
+  padding: 4px 12px; border: 1px solid var(--outline-light);
+  width: 220px;
+}
+.topbar-search input {
+  background: transparent; border: none; outline: none;
+  font-family: var(--font-body); font-size: 12px; width: 100%;
+  color: var(--on-surface);
+}
+.topbar-nav { display: flex; align-items: center; gap: 20px; }
+.topbar-nav span {
+  font-family: var(--font-display); font-weight: 700;
+  font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+  cursor: pointer; color: var(--outline);
+  transition: color 0.15s;
+}
+.topbar-nav span.active { color: var(--primary); }
+.topbar-nav span:hover { color: var(--on-surface); }
+.topbar-sys {
+  display: flex; align-items: center; gap: 12px;
+  padding-left: 16px; border-left: 1px solid var(--outline-light);
+}
+.topbar-sys .ms { font-size: 18px; color: var(--on-surface-dim); cursor: pointer; }
+#sys-clock {
+  font-family: var(--font-display); font-weight: 700;
+  font-size: 12px; color: var(--on-surface); min-width: 60px; text-align: right;
+}
+
+/* ====== SIDEBAR ====== */
+#sidebar {
+  position: fixed; left: 0; top: var(--topbar-h); bottom: var(--taskbar-h);
+  z-index: 900; width: calc(var(--sidebar-w) + 16px);
+  display: flex; align-items: center; padding: 12px 8px;
+}
+#sidebar-inner {
+  width: var(--sidebar-w);
+  background: var(--white);
+  border: 2px solid var(--on-surface);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-hard);
+  padding: 16px 0;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  height: 100%;
+}
+.sb-item {
+  width: 44px; height: 44px;
+  border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all 0.15s; position: relative;
+  color: var(--outline);
+}
+.sb-item:hover { background: var(--surface-high); color: var(--on-surface); }
+.sb-item.active {
+  background: var(--primary); color: var(--white);
+  box-shadow: var(--shadow-hard-blue);
+}
+.sb-item .ms { font-size: 20px; }
+.sb-sep { width: 32px; height: 2px; background: var(--outline-light); border-radius: 99px; margin: 4px 0; }
+.sb-badge {
+  position: absolute; top: 4px; right: 4px;
+  width: 8px; height: 8px; background: var(--accent);
+  border-radius: 50%; border: 2px solid var(--white);
+}
+
+/* ====== DESKTOP ====== */
+#desktop {
+  position: fixed;
+  top: var(--topbar-h); left: var(--sidebar-w); right: 0; bottom: var(--taskbar-h);
+  overflow: hidden; z-index: 100;
+}
+#desktop-grid {
+  position: absolute; top: 20px; left: 20px;
+  display: grid; grid-template-columns: repeat(auto-fill, 80px); gap: 20px;
+}
+.app-icon {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  cursor: pointer; width: 80px;
+}
+.app-icon-img {
+  width: 60px; height: 60px;
+  background: var(--white);
+  border: 2px solid var(--on-surface);
+  border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: var(--shadow-hard);
+  transition: transform 0.15s, box-shadow 0.15s;
+  position: relative; overflow: hidden;
+}
+.app-icon:hover .app-icon-img { transform: translateY(-3px); box-shadow: 0 10px 0 0 rgba(24,28,32,0.10); }
+.app-icon:active .app-icon-img { transform: translateY(0); box-shadow: none; }
+.app-icon-img .ms { font-size: 28px; }
+.app-icon-label {
+  font-family: var(--font-display); font-weight: 700;
+  font-size: 9px; text-transform: uppercase; letter-spacing: 0.06em;
+  text-align: center; color: var(--on-surface); line-height: 1.2;
+}
+
+/* ====== WINDOW SYSTEM ====== */
+.os-window {
+  position: absolute;
+  background: var(--white);
+  border: 2px solid var(--on-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-hard);
+  display: flex; flex-direction: column;
+  overflow: hidden; min-width: 300px; min-height: 200px;
+  transition: box-shadow 0.15s;
+}
+.os-window.active {
+  border-color: var(--primary);
+  border-width: 2.5px;
+  box-shadow: var(--shadow-hard-blue);
+}
+.os-window.minimized { display: none !important; }
+.os-window.maximized {
+  top: 0 !important; left: 0 !important;
+  width: 100% !important; height: 100% !important;
+  border-radius: 0 !important;
+}
+.os-window.snap-left { left: 0 !important; top: 0 !important; width: 50% !important; height: 100% !important; }
+.os-window.snap-right { left: 50% !important; top: 0 !important; width: 50% !important; height: 100% !important; }
+
+/* Window Chrome */
+.win-chrome {
+  height: 42px; min-height: 42px;
+  background: var(--surface-highest);
+  border-bottom: 2px solid var(--on-surface);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 12px; cursor: move;
+}
+.win-dots { display: flex; gap: 6px; align-items: center; }
+.win-dot {
+  width: 12px; height: 12px; border-radius: 50%;
+  border: 1.5px solid var(--on-surface); cursor: pointer;
+  transition: filter 0.15s;
+}
+.win-dot:hover { filter: brightness(0.8); }
+.win-dot.close { background: #ff5f57; }
+.win-dot.minimize { background: #febc2e; }
+.win-dot.maximize { background: #28c840; }
+.win-title {
+  font-family: var(--font-display); font-weight: 700;
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--on-surface-dim); flex: 1; text-align: center; padding: 0 40px;
+  pointer-events: none;
+}
+.win-controls { display: flex; gap: 4px; }
+.win-btn {
+  width: 28px; height: 28px; border: none; background: transparent;
+  border-radius: var(--radius-sm); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--outline); transition: background 0.15s, color 0.15s;
+}
+.win-btn:hover { background: var(--surface-high); color: var(--on-surface); }
+.win-btn .ms { font-size: 16px; }
+.win-body { flex: 1; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+
+/* Resize handles */
+.resize-handle {
+  position: absolute; z-index: 10;
+}
+.resize-handle.se {
+  bottom: 0; right: 0; width: 16px; height: 16px;
+  cursor: se-resize;
+}
+.resize-handle.e { right: 0; top: 0; bottom: 0; width: 6px; cursor: e-resize; }
+.resize-handle.s { bottom: 0; left: 0; right: 0; height: 6px; cursor: s-resize; }
+
+/* Snap indicator */
+#snap-indicator {
+  position: absolute; background: rgba(0,64,224,0.15);
+  border: 2px solid rgba(0,64,224,0.4); border-radius: var(--radius-md);
+  display: none; pointer-events: none; z-index: 9999;
+  transition: all 0.1s;
+}
+
+/* ====== TASKBAR ====== */
+#taskbar {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 1000;
+  height: var(--taskbar-h);
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 16px;
+  background: rgba(255,255,255,0.90); backdrop-filter: blur(20px);
+  border-top: 2px solid var(--on-surface);
+}
+#taskbar-apps {
+  grid-column: 2; display: flex; align-items: center; gap: 10px; justify-content: center;
+}
+.taskbar-item {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  padding: 4px 10px; border-radius: var(--radius-md);
+  cursor: pointer; transition: all 0.15s;
+  border: 2px solid transparent; background: transparent;
+  min-width: 52px; height: 44px;
+}
+.taskbar-item:hover { background: var(--surface-high); border-color: var(--outline-light); transform: translateY(-2px); }
+.taskbar-item.active { background: var(--white); box-shadow: 0 4px 0 rgba(24,28,32,0.1); border-color: var(--on-surface); transform: translateY(-2px); }
+.taskbar-item .ms { font-size: 22px; flex-shrink: 0; color: var(--on-surface-dim); transition: color 0.15s; }
+.taskbar-item.active .ms { color: var(--primary); }
+.taskbar-label { display: none; } /* Hide labels for app dock */
+.taskbar-label {
+  font-family: var(--font-display); font-weight: 600;
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--on-surface);
+}
+.taskbar-dot {
+  width: 4px; height: 4px; border-radius: 50%;
+  background: var(--outline); flex-shrink: 0;
+  transition: all 0.2s;
+}
+.taskbar-item.active .taskbar-dot { background: var(--primary); box-shadow: 0 0 6px var(--primary); transform: scale(1.2); }
+#taskbar-spacer { display: none; } /* No spacer for grid layout */
+.taskbar-tray {
+  grid-column: 3; justify-self: end;
+  display: flex; align-items: center; gap: 10px;
+  padding: 0 0 0 12px; border-left: 2px solid var(--outline-light);
+}
+.tray-icon { font-size: 18px; color: var(--on-surface-dim); cursor: pointer; }
+#taskbar-clock {
+  font-family: var(--font-display); font-weight: 700;
+  font-size: 12px; color: var(--on-surface); cursor: pointer;
+  min-width: 80px; text-align: right;
+}
+
+/* ====== NOTIFICATION & OPS CENTER ====== */
+#notif-stack {
+  position: fixed; bottom: calc(var(--taskbar-h) + 12px); right: 16px;
+  z-index: 2000; display: flex; flex-direction: column-reverse; gap: 8px;
+  max-width: 320px;
+}
+.notif-toast {
+  background: var(--white); border: 2px solid var(--on-surface);
+  border-radius: var(--radius-md); padding: 12px 16px;
+  box-shadow: var(--shadow-hard);
+  display: flex; align-items: flex-start; gap: 10px;
+  animation: notifIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  cursor: pointer; transition: transform 0.15s;
+}
+.notif-toast:hover { transform: translateY(-2px); }
+.notif-toast.removing { animation: notifOut 0.25s ease forwards; }
+.notif-icon { font-size: 20px; margin-top: 2px; }
+.notif-icon.info { color: var(--primary); }
+.notif-icon.success { color: var(--success); }
+.notif-icon.warning { color: var(--warning); }
+.notif-icon.error { color: var(--error); }
+.notif-content { flex: 1; }
+.notif-title { font-family: var(--font-display); font-weight: 700; font-size: 12px; margin-bottom: 2px; }
+.notif-msg { font-size: 11px; color: var(--on-surface-dim); line-height: 1.4; }
+.notif-close { font-size: 14px; color: var(--outline); cursor: pointer; }
+
+#notif-center {
+  position: fixed; top: var(--topbar-h); bottom: var(--taskbar-h); right: -320px;
+  width: 320px; background: var(--white); border-left: 2px solid var(--on-surface);
+  box-shadow: -6px 0 20px rgba(0,0,0,0.1); z-index: 1500; transition: right 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  display: flex; flex-direction: column;
+}
+#notif-center.open { right: 0; }
+.notif-hc { padding: 16px; border-bottom: 2px solid var(--on-surface); display: flex; justify-content: space-between; align-items: center; background: var(--surface-high); }
+.notif-hc-title { font-family: var(--font-display); font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--on-surface); }
+.notif-cb { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; background: var(--surface); }
+.notif-log { background: var(--white); border: 2px solid var(--outline-light); border-radius: var(--radius-md); padding: 10px; display: flex; gap: 10px; box-shadow: 0 4px 0 rgba(24,28,32,0.05); }
+.notif-log .time { font-size: 9px; color: var(--outline); min-width: 36px; text-align: right; }
+.notif-log .text { font-size: 11px; line-height: 1.4; color: var(--on-surface-dim); flex: 1; }
+
+@keyframes notifIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: none; } }
+@keyframes notifOut { to { opacity: 0; transform: translateX(30px) scale(0.95); } }
+
+/* Progress bar for notif */
+.notif-progress {
+  height: 2px; background: var(--outline-light); border-radius: 99px;
+  margin-top: 8px; overflow: hidden;
+}
+.notif-progress-bar {
+  height: 100%; background: var(--primary); border-radius: 99px;
+  animation: notifProg linear forwards;
+}
+@keyframes notifProg { from { width: 100%; } to { width: 0%; } }
+
+/* ====== COMMAND PALETTE ====== */
+#cmd-palette-overlay {
+  position: fixed; inset: 0; z-index: 3000;
+  background: rgba(24,28,32,0.4); backdrop-filter: blur(4px);
+  display: none; align-items: flex-start; justify-content: center;
+  padding-top: 120px;
+}
+#cmd-palette-overlay.open { display: flex; }
+#cmd-palette {
+  background: var(--white); border: 2px solid var(--on-surface);
+  border-radius: var(--radius-lg); box-shadow: 0 24px 60px rgba(0,0,0,0.2);
+  width: 560px; max-width: 95vw; overflow: hidden;
+}
+#cmd-input-wrap {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 18px; border-bottom: 2px solid var(--outline-light);
+}
+#cmd-input {
+  flex: 1; border: none; outline: none; background: transparent;
+  font-family: var(--font-display); font-size: 15px; font-weight: 500;
+  color: var(--on-surface);
+}
+#cmd-results { max-height: 360px; overflow-y: auto; padding: 8px; }
+.cmd-result {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px; border-radius: var(--radius-md);
+  cursor: pointer; transition: background 0.1s;
+}
+.cmd-result:hover, .cmd-result.selected {
+  background: var(--primary); color: var(--white);
+}
+.cmd-result:hover .cmd-sub, .cmd-result.selected .cmd-sub { color: rgba(255,255,255,0.7); }
+.cmd-result .ms { font-size: 18px; }
+.cmd-main { font-family: var(--font-display); font-weight: 700; font-size: 13px; }
+.cmd-sub { font-size: 11px; color: var(--outline); }
+.cmd-section {
+  font-family: var(--font-display); font-weight: 700;
+  font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--outline); padding: 8px 12px 4px;
+}
+#cmd-footer {
+  padding: 10px 18px; border-top: 2px solid var(--outline-light);
+  display: flex; gap: 16px; align-items: center;
+}
+.cmd-key {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 10px; color: var(--outline);
+}
+.kbd {
+  background: var(--surface-highest); border: 1px solid var(--outline-light);
+  border-radius: 4px; padding: 1px 5px; font-family: var(--font-mono);
+  font-size: 9px; color: var(--on-surface-dim);
+}
+
+/* ====== CONTEXT MENU ====== */
+#ctx-menu {
+  position: fixed; z-index: 5000; display: none;
+  background: var(--white); border: 2px solid var(--on-surface);
+  border-radius: var(--radius-md); box-shadow: var(--shadow-hard);
+  min-width: 180px; overflow: hidden; padding: 4px;
+}
+.ctx-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px; border-radius: var(--radius-sm);
+  cursor: pointer; font-size: 12px; font-weight: 600;
+  font-family: var(--font-display); transition: all 0.1s;
+}
+.ctx-item:hover { background: var(--primary); color: var(--white); }
+.ctx-item .ms { font-size: 16px; }
+.ctx-sep { height: 2px; background: var(--outline-light); margin: 4px 0; border-radius: 99px; }
+.ctx-item.danger:hover { background: var(--error); }
+
+/* ====== APPS ====== */
+
+/* --- Terminal --- */
+.term-body {
+  background: #0d1117; flex: 1; overflow: hidden;
+  display: flex; flex-direction: column; padding: 12px;
+  font-family: var(--font-mono); font-size: 12px;
+}
+.term-output { flex: 1; overflow-y: auto; color: #58a6ff; line-height: 1.6; }
+.term-output .prompt { color: #3fb950; }
+.term-output .cmd-text { color: #e6edf3; }
+.term-output .error { color: #f85149; }
+.term-output .info { color: #79c0ff; }
+.term-output .success { color: #3fb950; }
+.term-output .dim { color: #8b949e; }
+.term-output .dir { color: #79c0ff; }
+.term-input-row {
+  display: flex; align-items: center; gap: 6px;
+  border-top: 1px solid #21262d; padding-top: 8px; margin-top: 4px;
+}
+.term-prompt-label { color: #3fb950; white-space: nowrap; font-size: 11px; }
+.term-input {
+  flex: 1; background: transparent; border: none; outline: none;
+  color: #e6edf3; font-family: var(--font-mono); font-size: 12px;
+  caret-color: #3fb950;
+}
+
+/* --- File Explorer --- */
+.explorer-toolbar {
+  display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+  border-bottom: 2px solid var(--on-surface); background: var(--surface-high);
+}
+.explorer-toolbar-btn {
+  width: 28px; height: 28px; border: 2px solid var(--outline-light);
+  border-radius: var(--radius-sm); background: var(--white);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all 0.15s; color: var(--on-surface-dim);
+}
+.explorer-toolbar-btn:hover { border-color: var(--primary); color: var(--primary); }
+.explorer-toolbar-btn .ms { font-size: 14px; }
+.path-bar {
+  flex: 1; background: var(--white); border: 2px solid var(--outline-light);
+  border-radius: var(--radius-sm); padding: 4px 10px;
+  font-family: var(--font-mono); font-size: 11px; color: var(--on-surface-dim);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.explorer-layout { display: flex; flex: 1; overflow: hidden; }
+.explorer-sidebar {
+  width: 160px; min-width: 160px; border-right: 2px solid var(--on-surface);
+  padding: 8px; background: var(--surface);
+  overflow-y: auto; display: flex; flex-direction: column; gap: 2px;
+}
+.exp-sidebar-item {
+  display: flex; align-items: center; gap: 8px; padding: 6px 8px;
+  border-radius: var(--radius-sm); cursor: pointer; font-size: 12px; font-weight: 600;
+  font-family: var(--font-display); transition: all 0.1s; color: var(--on-surface-dim);
+}
+.exp-sidebar-item:hover { background: var(--surface-high); color: var(--on-surface); }
+.exp-sidebar-item.active { background: var(--primary); color: var(--white); }
+.exp-sidebar-item .ms { font-size: 16px; }
+.exp-sidebar-header {
+  font-family: var(--font-display); font-weight: 700; font-size: 9px;
+  text-transform: uppercase; letter-spacing: 0.1em; color: var(--outline);
+  padding: 8px 8px 2px;
+}
+.explorer-content {
+  flex: 1; padding: 12px; overflow-y: auto;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: 8px; align-content: start;
+}
+.explorer-content.list-view {
+  display: flex; flex-direction: column; gap: 2px;
+}
+.file-item {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 8px 4px; border-radius: var(--radius-md); cursor: pointer;
+  transition: all 0.15s; border: 2px solid transparent;
+}
+.file-item:hover { background: var(--surface-high); border-color: var(--outline-light); }
+.file-item.selected { background: rgba(0,64,224,0.08); border-color: var(--primary); }
+.file-item .ms { font-size: 28px; }
+.file-item-name { font-size: 10px; font-weight: 700; font-family: var(--font-display); text-align: center; word-break: break-all; }
+.file-item.list-item {
+  flex-direction: row; padding: 6px 10px; gap: 10px; border-radius: var(--radius-sm); align-items: center;
+}
+.file-item.list-item .ms { font-size: 18px; }
+.file-item.list-item .file-item-name { font-size: 12px; text-align: left; flex: 1; }
+.file-meta { font-size: 10px; color: var(--outline); }
+.exp-status { 
+  height: 28px; border-top: 2px solid var(--on-surface);
+  background: var(--surface-high); display: flex; align-items: center;
+  padding: 0 12px; gap: 16px;
+  font-family: var(--font-display); font-size: 10px; color: var(--outline);
+  font-weight: 700;
+}
+
+/* --- AI Chat --- */
+.ai-header {
+  background: var(--primary); color: var(--white);
+  padding: 12px 16px; display: flex; align-items: center; gap: 12px;
+  border-bottom: 2px solid var(--on-surface);
+}
+.ai-avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: rgba(255,255,255,0.2); border: 2px solid rgba(255,255,255,0.4);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+.ai-header-info { flex: 1; }
+.ai-header-name { font-family: var(--font-display); font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; }
+.ai-header-status { font-size: 10px; opacity: 0.8; display: flex; align-items: center; gap: 4px; }
+.status-dot { width: 6px; height: 6px; background: #4ade80; border-radius: 50%; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+.ai-messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; background: var(--surface); }
+.ai-msg { display: flex; align-items: flex-end; gap: 8px; }
+.ai-msg.user { flex-direction: row-reverse; }
+.ai-bubble {
+  max-width: 78%; padding: 10px 14px; border: 2px solid var(--on-surface);
+  border-radius: var(--radius-md); font-size: 12px; line-height: 1.5;
+}
+.ai-msg.bot .ai-bubble { background: var(--white); border-radius: 14px 14px 14px 4px; box-shadow: var(--shadow-hard); }
+.ai-msg.user .ai-bubble { background: var(--primary); color: var(--white); border-radius: 14px 14px 4px 14px; box-shadow: var(--shadow-hard-blue); }
+.ai-input-row {
+  border-top: 2px solid var(--on-surface); padding: 10px 12px;
+  display: flex; gap: 8px; background: var(--white);
+}
+.ai-input {
+  flex: 1; border: 2px solid var(--outline-light); border-radius: var(--radius-md);
+  padding: 8px 12px; outline: none; font-family: var(--font-body); font-size: 12px;
+  background: var(--surface-high); transition: border-color 0.15s;
+}
+.ai-input:focus { border-color: var(--primary); }
+.ai-send {
+  width: 36px; height: 36px; background: var(--primary);
+  border: 2px solid var(--on-surface); border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,0.2);
+  transition: all 0.15s; color: var(--white);
+}
+.ai-send:hover { transform: translateY(-1px); box-shadow: 0 4px 0 rgba(0,0,0,0.2); }
+.ai-send:active { transform: translateY(1px); box-shadow: none; }
+.ai-typing { display: flex; gap: 4px; align-items: center; padding: 4px 0; }
+.ai-typing span { width: 6px; height: 6px; background: var(--outline); border-radius: 50%; animation: typing 1.2s infinite; }
+.ai-typing span:nth-child(2) { animation-delay: 0.2s; }
+.ai-typing span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typing { 0%,80%,100%{transform:scale(1);opacity:0.5} 40%{transform:scale(1.3);opacity:1} }
+
+/* --- Task Manager --- */
+.tm-body { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+.tm-tabs { display: flex; border-bottom: 2px solid var(--on-surface); }
+.tm-tab {
+  padding: 8px 16px; font-family: var(--font-display); font-weight: 700;
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+  cursor: pointer; color: var(--outline); transition: all 0.15s;
+  border-bottom: 3px solid transparent; margin-bottom: -2px;
+}
+.tm-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+.tm-content { flex: 1; overflow-y: auto; padding: 12px; }
+.process-row {
+  display: flex; align-items: center; gap: 12px; padding: 8px 10px;
+  border: 2px solid transparent; border-radius: var(--radius-md);
+  transition: all 0.15s; cursor: pointer;
+}
+.process-row:hover { background: var(--surface-high); border-color: var(--outline-light); }
+.process-icon { font-size: 18px; color: var(--primary); }
+.process-name { font-family: var(--font-display); font-weight: 700; font-size: 12px; flex: 1; }
+.process-stats { display: flex; gap: 12px; align-items: center; }
+.stat-bar { display: flex; flex-direction: column; gap: 2px; min-width: 80px; }
+.stat-label { font-size: 9px; font-weight: 700; font-family: var(--font-display); color: var(--outline); text-transform: uppercase; }
+.stat-track { height: 6px; background: var(--surface-highest); border-radius: 99px; overflow: hidden; }
+.stat-fill { height: 100%; border-radius: 99px; transition: width 1s ease; }
+.stat-fill.cpu { background: var(--primary); }
+.stat-fill.mem { background: var(--accent); }
+.kill-btn {
+  width: 24px; height: 24px; border: 2px solid var(--error);
+  border-radius: var(--radius-sm); background: transparent;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--error); transition: all 0.15s;
+}
+.kill-btn:hover { background: var(--error); color: var(--white); }
+.kill-btn .ms { font-size: 13px; }
+.perf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px; }
+.perf-card {
+  background: var(--surface); border: 2px solid var(--on-surface);
+  border-radius: var(--radius-md); padding: 12px;
+  box-shadow: var(--shadow-hard);
+}
+.perf-card-title { font-family: var(--font-display); font-weight: 800; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--outline); margin-bottom: 8px; }
+.perf-big { font-family: var(--font-display); font-weight: 900; font-size: 28px; color: var(--primary); }
+.perf-sub { font-size: 10px; color: var(--outline); margin-top: 2px; }
+.mini-chart { height: 40px; background: rgba(0,64,224,0.08); border-radius: var(--radius-sm); margin-top: 8px; overflow: hidden; position: relative; }
+.mini-chart-line { position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: var(--primary); box-shadow: 0 0 6px var(--primary); }
+.proc-table-header {
+  display: flex; gap: 12px; padding: 6px 10px;
+  font-family: var(--font-display); font-weight: 700; font-size: 9px;
+  text-transform: uppercase; letter-spacing: 0.1em; color: var(--outline);
+  border-bottom: 2px solid var(--outline-light);
+}
+
+/* --- Settings --- */
+.settings-layout { display: flex; flex: 1; overflow: hidden; }
+.settings-nav {
+  width: 180px; border-right: 2px solid var(--on-surface);
+  background: var(--surface); padding: 8px; display: flex; flex-direction: column; gap: 2px;
+}
+.settings-nav-item {
+  display: flex; align-items: center; gap: 10px; padding: 8px 12px;
+  border-radius: var(--radius-md); cursor: pointer; font-size: 12px; font-weight: 600;
+  font-family: var(--font-display); transition: all 0.1s; color: var(--on-surface-dim);
+}
+.settings-nav-item:hover { background: var(--surface-high); color: var(--on-surface); }
+.settings-nav-item.active { background: var(--primary); color: var(--white); }
+.settings-nav-item .ms { font-size: 16px; }
+.settings-content { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+.settings-section { display: flex; flex-direction: column; gap: 10px; }
+.settings-title { font-family: var(--font-display); font-weight: 800; font-size: 14px; margin-bottom: 2px; }
+.settings-subtitle { font-size: 11px; color: var(--outline); margin-bottom: 8px; }
+.settings-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px; background: var(--surface); border: 2px solid var(--outline-light);
+  border-radius: var(--radius-md); transition: border-color 0.15s;
+}
+.settings-row:hover { border-color: var(--primary); }
+.settings-row-left { display: flex; flex-direction: column; gap: 2px; }
+.settings-row-name { font-family: var(--font-display); font-weight: 700; font-size: 12px; }
+.settings-row-desc { font-size: 10px; color: var(--outline); }
+
+/* Toggle */
+.toggle {
+  width: 40px; height: 22px; border-radius: 99px;
+  background: var(--outline-light); border: 2px solid var(--on-surface);
+  cursor: pointer; position: relative; transition: background 0.2s;
+  flex-shrink: 0;
+}
+.toggle.on { background: var(--primary); }
+.toggle::after {
+  content: ''; position: absolute; top: 1px; left: 1px;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--white); border: 1.5px solid var(--on-surface);
+  transition: transform 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+.toggle.on::after { transform: translateX(18px); }
+
+/* Color swatches */
+.color-swatches { display: flex; gap: 8px; }
+.color-swatch {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 2px solid var(--on-surface); cursor: pointer;
+  box-shadow: var(--shadow-hard); transition: transform 0.15s;
+}
+.color-swatch:hover { transform: scale(1.1); }
+.color-swatch.selected { outline: 3px solid var(--on-surface); outline-offset: 2px; }
+
+/* --- Notes App --- */
+.notes-layout { display: flex; flex: 1; overflow: hidden; }
+.notes-list {
+  width: 200px; border-right: 2px solid var(--on-surface);
+  background: var(--surface); display: flex; flex-direction: column;
+}
+.notes-list-header {
+  padding: 10px 12px; border-bottom: 2px solid var(--on-surface);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.notes-list-title { font-family: var(--font-display); font-weight: 800; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+.new-note-btn {
+  width: 24px; height: 24px; border: 2px solid var(--on-surface);
+  border-radius: var(--radius-sm); background: var(--primary);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--white);
+}
+.notes-list-items { flex: 1; overflow-y: auto; padding: 6px; display: flex; flex-direction: column; gap: 2px; }
+.note-item {
+  padding: 8px 10px; border-radius: var(--radius-md);
+  cursor: pointer; border: 2px solid transparent; transition: all 0.1s;
+}
+.note-item:hover { background: var(--surface-high); }
+.note-item.active { background: var(--primary); color: var(--white); border-color: var(--primary-dark); }
+.note-item-title { font-family: var(--font-display); font-weight: 700; font-size: 11px; margin-bottom: 2px; }
+.note-item-preview { font-size: 10px; opacity: 0.7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.notes-editor { flex: 1; display: flex; flex-direction: column; }
+.notes-editor-title {
+  border: none; border-bottom: 2px solid var(--outline-light); outline: none;
+  padding: 12px 16px; font-family: var(--font-display); font-size: 16px;
+  font-weight: 800; background: transparent; width: 100%;
+  user-select: text;
+}
+.notes-editor-body {
+  flex: 1; border: none; outline: none; resize: none;
+  padding: 12px 16px; font-family: var(--font-body); font-size: 12px;
+  background: transparent; line-height: 1.6; color: var(--on-surface);
+  user-select: text;
+}
+
+/* Overlay for inactive windows */
+#desktop-overlay {
+  position: absolute; inset: 0; z-index: 50;
+  background: rgba(24,28,32,0.0); pointer-events: none;
+  transition: background 0.3s;
+}
+#desktop-overlay.dim { background: rgba(24,28,32,0.08); pointer-events: none; }
+
+/* ====== FAB ====== */
+#fab {
+  position: fixed; bottom: calc(var(--taskbar-h) + 16px); right: 20px; z-index: 900;
+  width: 52px; height: 52px; background: var(--accent);
+  border: 3px solid var(--on-surface); border-radius: 50%;
+  box-shadow: 0 6px 0 rgba(24,28,32,0.2);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all 0.15s; color: var(--white);
+}
+#fab:hover { transform: translateY(-2px); box-shadow: 0 9px 0 rgba(24,28,32,0.2); }
+#fab:active { transform: translateY(2px); box-shadow: none; }
+#fab .ms { font-size: 24px; transition: transform 0.2s; }
+#fab.open .ms { transform: rotate(45deg); }
+
+#fab-menu {
+  position: fixed; bottom: calc(var(--taskbar-h) + 80px); right: 20px; z-index: 900;
+  display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
+  opacity: 0; pointer-events: none; transform: translateY(10px);
+  transition: all 0.2s;
+}
+#fab-menu.open { opacity: 1; pointer-events: all; transform: none; }
+.fab-action {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--white); border: 2px solid var(--on-surface);
+  border-radius: var(--radius-full); padding: 8px 16px 8px 12px;
+  box-shadow: var(--shadow-hard); cursor: pointer;
+  font-family: var(--font-display); font-weight: 700; font-size: 12px;
+  transition: all 0.15s; color: var(--on-surface);
+}
+.fab-action:hover { background: var(--primary); color: var(--white); transform: translateX(-2px); }
+.fab-action .ms { font-size: 18px; }
+
+/* ====== THOUGHT CANVAS ====== */
+.mindmap-node {
+  position: absolute; background: var(--white);
+  border: 2px solid var(--on-surface); border-radius: var(--radius-md);
+  padding: 10px 14px; cursor: move; box-shadow: var(--shadow-hard);
+  font-family: var(--font-display); font-weight: 700; font-size: 13px;
+  display: flex; align-items: center; gap: 8px; user-select: none;
+}
+.mindmap-node .ms { font-size: 16px; color: var(--outline); cursor: pointer; }
+.mindmap-node .ms:hover { color: var(--primary); }
+
+
+/* ====== VIRTUAL DESKTOPS ====== */
+#ws-switcher {
+  position: fixed; bottom: calc(var(--taskbar-h) + 12px); left: 50%; transform: translateX(-50%);
+  z-index: 900; display: flex; gap: 6px; align-items: center;
+  background: rgba(255,255,255,0.9); border: 2px solid var(--on-surface);
+  border-radius: var(--radius-full); padding: 4px 12px;
+  box-shadow: var(--shadow-hard); opacity: 0; pointer-events: none;
+  transition: opacity 0.2s;
+}
+#ws-switcher.visible { opacity: 1; pointer-events: all; }
+.ws-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--outline-light); border: 2px solid var(--on-surface);
+  cursor: pointer; transition: all 0.15s;
+}
+.ws-dot.active { background: var(--primary); width: 20px; border-radius: 99px; }
+
+/* ====== WIDGETS ====== */
+#particle-bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+#desktop-widgets { position: absolute; inset: 0; pointer-events: none; z-index: 10; overflow: hidden; }
+.desktop-widget {
+  position: absolute; pointer-events: all;
+  background: var(--white); border: 2px solid var(--on-surface);
+  border-radius: var(--radius-md); box-shadow: var(--shadow-hard);
+  padding: 14px; min-width: 140px; cursor: move; transition: box-shadow 0.15s;
+}
+.desktop-widget:hover { box-shadow: 0 10px 0 0 rgba(24,28,32,0.15); z-index: 20; }
+.desktop-widget.dragging { box-shadow: 0 14px 24px rgba(24,28,32,0.2) !important; transform: scale(1.02); z-index: 100 !important; cursor: move !important; }
+.widget-close { position: absolute; top: -10px; right: -10px; width: 24px; height: 24px; background: var(--white); border: 2px solid var(--on-surface); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: 0; transition: opacity 0.2s, transform 0.2s; z-index: 2; box-shadow: 0 3px 0 rgba(0,0,0,0.1); }
+.desktop-widget:hover .widget-close { opacity: 1; }
+.widget-close:hover { background: var(--error); color: var(--white); transform: scale(1.1); }
+.widget-close .ms { font-size: 16px; font-weight: bold; }
+
+.widget-clock .time { font-family: var(--font-display); font-weight: 900; font-size: 44px; line-height: 1; letter-spacing: -2px; text-align: center; color: var(--primary); }
+.widget-clock .date { font-family: var(--font-display); font-weight: 700; font-size: 11px; text-align: center; color: var(--outline); margin-top: 4px; text-transform: uppercase; }
+
+.widget-cpu { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.widget-cpu .title { font-family: var(--font-display); font-weight: 800; font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--outline); }
+.widget-cpu .dial { width: 80px; height: 80px; border-radius: 50%; border: 4px solid var(--surface-highest); position: relative; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05); }
+.widget-cpu .dial-fill { position: absolute; top:-4px; left:-4px; width:calc(100% + 8px); height:calc(100% + 8px); border-radius:50%; border: 4px solid var(--accent); transition: stroke-dashoffset 0.5s; box-sizing: border-box; clip-path: inset(0 50% 0 0); } /* basic rough CSS visual */
+.widget-cpu .pct { font-family: var(--font-display); font-weight: 900; font-size: 20px; color: var(--on-surface); }
+
+.widget-sticky { background: #fef08a; border-color: #ca8a04; width: 220px; }
+.widget-sticky::before { content: ''; position: absolute; top: -6px; left: 50%; transform: translateX(-50%); width: 40px; height: 12px; background: rgba(255,255,255,0.7); border: 1px solid rgba(0,0,0,0.1); border-radius: 2px; }
+.widget-sticky textarea { width:100%; height:120px; background:transparent; border:none; outline:none; resize:none; font-family:var(--font-body); font-size:13px; font-weight:500; color:#854d0e; line-height: 1.5; padding: 4px; }
+.widget-sticky textarea::placeholder { color: #a16207; opacity: 0.6; }
+
+/* ====== UTILITY ====== */
+.ms { font-family: 'Material Symbols Outlined'; font-weight: normal; font-style: normal; font-size: 20px; line-height: 1; letter-spacing: normal; text-transform: none; display: inline-block; white-space: nowrap; word-wrap: normal; direction: ltr; -webkit-font-smoothing: antialiased; }
+.flex { display: flex; }
+.flex-1 { flex: 1; }
+.hidden { display: none !important; }
+.ms-fill { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+
+/* Search highlight */
+mark { background: rgba(0,64,224,0.15); border-radius: 3px; padding: 0 2px; }
+
+/* Drag ghost */
+.dragging { opacity: 0.85; cursor: move !important; }
+
+/* Workspace label */
+#ws-label {
+  position: absolute; top: 20px; left: 50%; transform: translateX(-50%);
+  font-family: var(--font-display); font-weight: 900; font-size: 11px;
+  text-transform: uppercase; letter-spacing: 0.15em; color: var(--outline-light);
+  pointer-events: none;
+}
+
+/* Alert Dialog */
+#alert-dialog-overlay {
+  position: fixed; inset: 0; z-index: 6000; background: rgba(24,28,32,0.5);
+  display: none; align-items: center; justify-content: center;
+  backdrop-filter: blur(4px);
+}
+#alert-dialog-overlay.open { display: flex; }
+#alert-dialog {
+  background: var(--white); border: 2px solid var(--on-surface);
+  border-radius: var(--radius-lg); padding: 24px; max-width: 380px; width: 90%;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2); text-align: center;
+}
+.alert-icon { font-size: 40px; margin-bottom: 12px; }
+.alert-title { font-family: var(--font-display); font-weight: 800; font-size: 16px; margin-bottom: 6px; }
+.alert-msg { font-size: 12px; color: var(--on-surface-dim); line-height: 1.5; margin-bottom: 20px; }
+.alert-btns { display: flex; gap: 10px; justify-content: center; }
+.alert-btn {
+  padding: 8px 20px; border-radius: var(--radius-full);
+  font-family: var(--font-display); font-weight: 700; font-size: 12px;
+  text-transform: uppercase; letter-spacing: 0.06em; cursor: pointer;
+  border: 2px solid var(--on-surface); transition: all 0.15s;
+}
+.alert-btn.primary { background: var(--primary); color: var(--white); box-shadow: var(--shadow-hard-blue); }
+.alert-btn.secondary { background: var(--white); color: var(--on-surface); }
+.alert-btn:hover { transform: translateY(-1px); }
+</style>
+</head>
+<body>
+
+<!-- ====== TOPBAR ====== -->
+<header id="topbar">
+  <div id="topbar-inner">
+    <div class="topbar-brand">TactileOS</div>
+    <div class="topbar-search">
+      <span class="ms" style="font-size:15px;color:var(--outline)">search</span>
+      <input id="top-search" type="text" placeholder="Search system..." autocomplete="off"/>
+    </div>
+    <nav class="topbar-nav">
+      <span class="active" onclick="switchWorkspace(0)">Workspace</span>
+      <span onclick="switchWorkspace(1)">Cloud</span>
+      <span onclick="switchWorkspace(2)">Network</span>
+    </nav>
+    <div class="topbar-sys">
+      <span class="ms tray-icon" id="theme-toggle" onclick="toggleDarkMode()" style="cursor:pointer" title="Toggle Light/Dark Mode">contrast</span>
+      <span class="ms tray-icon ms-fill">wifi</span>
+      <span class="ms tray-icon ms-fill" id="batt-icon">battery_full</span>
+      <span id="sys-clock"></span>
+    </div>
+  </div>
+</header>
+
+<!-- ====== SIDEBAR ====== -->
+<aside id="sidebar">
+  <div id="sidebar-inner">
+    <div class="sb-item active" data-tip="Desktop" onclick="OS.toggleApp('desktop')">
+      <span class="ms ms-fill">grid_view</span>
+    </div>
+    <div class="sb-item" data-tip="Files" onclick="OS.openApp('explorer')">
+      <span class="ms ms-fill">folder</span>
+    </div>
+    <div class="sb-item" data-tip="Terminal" onclick="OS.openApp('terminal')">
+      <span class="ms ms-fill">terminal</span>
+    </div>
+    <div class="sb-item" data-tip="Architect AI" onclick="OS.openApp('ai')">
+      <span class="ms ms-fill">smart_toy</span>
+      <div class="sb-badge"></div>
+    </div>
+    <div class="sb-sep"></div>
+    <div class="sb-item" data-tip="Notes" onclick="OS.openApp('notes')">
+      <span class="ms ms-fill">edit_note</span>
+    </div>
+    <div class="sb-item" data-tip="Task Manager" onclick="OS.openApp('taskmanager')">
+      <span class="ms ms-fill">monitoring</span>
+    </div>
+    <div class="sb-item" data-tip="Settings" onclick="OS.openApp('settings')">
+      <span class="ms ms-fill">settings</span>
+    </div>
+    <div class="sb-sep"></div>
+    <div class="sb-item" data-tip="Lock Screen" onclick="lockScreen()">
+      <span class="ms ms-fill">lock</span>
+    </div>
+  </div>
+</aside>
+
+<!-- ====== DESKTOP ====== -->
+<main id="desktop">
+  <canvas id="particle-bg"></canvas>
+  <div id="desktop-overlay"></div>
+  <div id="ws-label">Workspace 1</div>
+  <div id="desktop-widgets"></div>
+  <div id="desktop-grid"></div>
+  <div id="windows-container"></div>
+  <div id="snap-indicator"></div>
+</main>
+
+<!-- ====== TASKBAR ====== -->
+<footer id="taskbar">
+  <div id="taskbar-apps"></div>
+  <div class="taskbar-tray">
+    <span class="ms tray-icon ms-fill" title="Volume" onclick="OS.showNotif('Volume','Sound level at 75%','volume_up','info')">volume_up</span>
+    <span class="ms tray-icon ms-fill" title="Network" onclick="OS.showNotif('Network','Connected to TactileNet — 142 Mbps','wifi','success')">wifi</span>
+    <span class="ms tray-icon ms-fill" title="Notifications" id="notif-bell" onclick="OS.toggleNotifCenter()">notifications</span>
+    <div id="taskbar-clock"></div>
+  </div>
+</footer>
+
+<!-- ====== NOTIFICATION STACK ====== -->
+<div id="notif-stack"></div>
+
+<!-- ====== NOTIFICATION CENTER ====== -->
+<div id="notif-center">
+  <div class="notif-hc">
+    <span class="notif-hc-title">Operations Center</span>
+    <button class="win-btn" onclick="OS.toggleNotifCenter()"><span class="ms">close</span></button>
+  </div>
+  <div class="notif-cb" id="notif-center-logs">
+    <!-- Logs appened here via JS -->
+  </div>
+</div>
+
+<!-- ====== FAB ====== -->
+<div id="fab-menu">
+  <div class="fab-action" onclick="OS.openApp('mindmap')">
+    <span class="ms ms-fill">share</span> New Mind Map
+  </div>
+  <div class="fab-action" onclick="OS.openApp('taskmanager')">
+    <span class="ms ms-fill">monitoring</span> System Dashboard
+  </div>
+  <div class="fab-action" onclick="OS.openApp('terminal')">
+    <span class="ms ms-fill">terminal</span> Main Terminal
+  </div>
+</div>
+<button id="fab" onclick="toggleFab()"><span class="ms ms-fill">add</span></button>
+
+<!-- ====== COMMAND PALETTE ====== -->
+<div id="cmd-palette-overlay" onclick="closeCmdPalette(event)">
+  <div id="cmd-palette">
+    <div id="cmd-input-wrap">
+      <span class="ms" style="color:var(--outline)">search</span>
+      <input id="cmd-input" type="text" placeholder="Search apps, files, commands..." autocomplete="off"/>
+      <div class="kbd">ESC</div>
+    </div>
+    <div id="cmd-results"></div>
+    <div id="cmd-footer">
+      <div class="cmd-key"><div class="kbd">↑↓</div> Navigate</div>
+      <div class="cmd-key"><div class="kbd">↵</div> Open</div>
+      <div class="cmd-key"><div class="kbd">ESC</div> Close</div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== CONTEXT MENU ====== -->
+<div id="ctx-menu"></div>
+
+<!-- ====== WORKSPACE SWITCHER ====== -->
+<div id="ws-switcher">
+  <div class="ws-dot active" onclick="switchWorkspace(0)" title="Workspace 1"></div>
+  <div class="ws-dot" onclick="switchWorkspace(1)" title="Workspace 2"></div>
+  <div class="ws-dot" onclick="switchWorkspace(2)" title="Workspace 3"></div>
+</div>
+
+<!-- ====== ALERT DIALOG ====== -->
+<div id="alert-dialog-overlay">
+  <div id="alert-dialog">
+    <div class="alert-icon" id="alert-icon"></div>
+    <div class="alert-title" id="alert-title"></div>
+    <div class="alert-msg" id="alert-msg"></div>
+    <div class="alert-btns" id="alert-btns"></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* ============================================================
+   OS CORE — TactileOS v2.0
+   ============================================================ */
+
+const OS = (() => {
+  // ---- STATE ----
+  let state = {
+    windows: {},     // { id: { title, app, el, zIndex, x, y, w, h, state:'normal'|'min'|'max', taskbarEl } }
+    zCounter: 200,
+    activeWin: null,
+    apps: {},        // running app instances
+    fs: {},          // virtual filesystem
+    prefs: { theme: 'light', accent: '#0040e0', perfMode: false, notifications: true },
+    notifCount: 0,
+    currentWS: 0,
+    usageData: {},
+    history: []
+  };
+
+  // ---- VIRTUAL FILE SYSTEM ----
+  const defaultFS = {
+    'root': { type:'dir', children:['documents','downloads','projects','system'] },
+    'root/documents': { type:'dir', children:['readme.md','notes.txt','report.pdf'] },
+    'root/documents/readme.md': { type:'file', content:'# TactileOS\nWelcome to TactileOS v2.0\n\n## Features\n- Window Management\n- Virtual File System\n- AI Assistant\n- Terminal\n\nBuilt with ❤️', modified:'2025-04-18', size:'1.2KB' },
+    'root/documents/notes.txt': { type:'file', content:'Meeting notes:\n- Discussed UI improvements\n- Planning v2.1 release\n- AI integration on track', modified:'2025-04-17', size:'512B' },
+    'root/documents/report.pdf': { type:'file', content:'[PDF Document — 3.4MB]', modified:'2025-04-15', size:'3.4MB' },
+    'root/downloads': { type:'dir', children:['installer.pkg','photo.png','archive.zip'] },
+    'root/downloads/installer.pkg': { type:'file', content:'Binary package', modified:'2025-04-10', size:'24MB' },
+    'root/downloads/photo.png': { type:'file', content:'Image file', modified:'2025-04-12', size:'2.1MB' },
+    'root/downloads/archive.zip': { type:'file', content:'Compressed archive', modified:'2025-04-14', size:'8.7MB' },
+    'root/projects': { type:'dir', children:['website','mobile-app','api-server'] },
+    'root/projects/website': { type:'dir', children:['index.html','styles.css','app.js'] },
+    'root/projects/website/index.html': { type:'file', content:'<!DOCTYPE html>\n<html>\n<head><title>My Website</title></head>\n<body><h1>Hello World</h1></body>\n</html>', modified:'2025-04-18', size:'256B' },
+    'root/projects/website/styles.css': { type:'file', content:'body { font-family: sans-serif; margin: 0; }', modified:'2025-04-16', size:'128B' },
+    'root/projects/website/app.js': { type:'file', content:'console.log("Hello from TactileOS!");', modified:'2025-04-18', size:'96B' },
+    'root/projects/mobile-app': { type:'dir', children:['main.dart','pubspec.yaml'] },
+    'root/projects/mobile-app/main.dart': { type:'file', content:'void main() { runApp(MyApp()); }', modified:'2025-04-13', size:'512B' },
+    'root/projects/mobile-app/pubspec.yaml': { type:'file', content:'name: mobile_app\nversion: 1.0.0', modified:'2025-04-13', size:'256B' },
+    'root/projects/api-server': { type:'dir', children:['server.py','requirements.txt'] },
+    'root/projects/api-server/server.py': { type:'file', content:'from flask import Flask\napp = Flask(__name__)\n\n@app.route("/")\ndef hello():\n    return "TactileOS API"', modified:'2025-04-15', size:'312B' },
+    'root/projects/api-server/requirements.txt': { type:'file', content:'flask==2.0.1\ngunicorn==20.1.0', modified:'2025-04-15', size:'64B' },
+    'root/system': { type:'dir', children:['config.sys','kernel.log','boot.ini'] },
+    'root/system/config.sys': { type:'file', content:'[System]\nVersion=2.0.0\nTheme=light\nPerf=normal', modified:'2025-04-18', size:'128B' },
+    'root/system/kernel.log': { type:'file', content:'[BOOT] TactileOS kernel initializing...\n[OK] Virtual file system mounted\n[OK] Window manager started\n[OK] App runtime loaded\n[OK] System ready.', modified:'2025-04-18', size:'512B' },
+    'root/system/boot.ini': { type:'file', content:'[Boot]\nTimeout=0\nDefault=tactile', modified:'2025-04-18', size:'96B' },
+  };
+
+  function initFS() {
+    try {
+      const saved = localStorage.getItem('tactileOS_fs');
+      state.fs = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(defaultFS));
+    } catch(e) { state.fs = JSON.parse(JSON.stringify(defaultFS)); }
+  }
+  function saveFS() { try { localStorage.setItem('tactileOS_fs', JSON.stringify(state.fs)); } catch(e){} }
+  function loadPrefs() {
+    try {
+      const p = localStorage.getItem('tactileOS_prefs');
+      if(p) Object.assign(state.prefs, JSON.parse(p));
+    } catch(e){}
+  }
+  function savePrefs() { try { localStorage.setItem('tactileOS_prefs', JSON.stringify(state.prefs)); } catch(e){} }
+
+  // ---- WINDOW MANAGER ----
+  function createWindow({ id, title, icon, app, x, y, w, h, minW=320, minH=220, resizable=true }) {
+    if(state.windows[id]) { focusWindow(id); return state.windows[id]; }
+    const el = document.createElement('div');
+    el.className = 'os-window';
+    el.id = 'win-' + id;
+    el.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;z-index:${++state.zCounter}`;
+    el.innerHTML = `
+      <div class="win-chrome" id="chrome-${id}">
+        <div class="win-dots">
+          <div class="win-dot close" onclick="OS.closeWindow('${id}')"></div>
+          <div class="win-dot minimize" onclick="OS.minimizeWindow('${id}')"></div>
+          <div class="win-dot maximize" onclick="OS.maximizeWindow('${id}')"></div>
+        </div>
+        <div class="win-title">${icon ? `<span class="ms ms-fill" style="font-size:13px;margin-right:4px">${icon}</span>` : ''}${title}</div>
+        <div class="win-controls">
+          <button class="win-btn" onclick="OS.minimizeWindow('${id}')" title="Minimize"><span class="ms">minimize</span></button>
+          <button class="win-btn" onclick="OS.maximizeWindow('${id}')" title="Maximize"><span class="ms" id="maxbtn-${id}">crop_square</span></button>
+          <button class="win-btn" onclick="OS.closeWindow('${id}')" title="Close"><span class="ms">close</span></button>
+        </div>
+      </div>
+      <div class="win-body" id="body-${id}"></div>
+      ${resizable ? `
+        <div class="resize-handle se" id="rse-${id}"></div>
+        <div class="resize-handle e" id="re-${id}"></div>
+        <div class="resize-handle s" id="rs-${id}"></div>
+      ` : ''}
+    `;
+    document.getElementById('windows-container').appendChild(el);
+
+    // Taskbar entry
+    const tb = document.createElement('div');
+    tb.className = 'taskbar-item';
+    tb.id = 'tb-' + id;
+    tb.title = title;
+    tb.innerHTML = `<span class="ms ms-fill">${icon||'apps'}</span><span class="taskbar-label">${title}</span><div class="taskbar-dot"></div>`;
+    tb.onclick = () => toggleMinimize(id);
+    document.getElementById('taskbar-apps').appendChild(tb);
+
+    const winObj = { id, title, icon, app, el, minW, minH, zIndex: state.zCounter, x, y, w, h, winState:'normal', taskbarEl: tb };
+    state.windows[id] = winObj;
+
+    makeDraggable(id);
+    if(resizable) makeResizable(id, minW, minH);
+    focusWindow(id);
+    updateSidebar();
+    el.addEventListener('mousedown', () => focusWindow(id));
+
+    // Animate in
+    el.style.opacity = '0'; el.style.transform = 'scale(0.95) translateY(8px)';
+    requestAnimationFrame(() => {
+      el.style.transition = 'opacity 0.2s, transform 0.2s';
+      el.style.opacity = '1'; el.style.transform = '';
+      setTimeout(() => el.style.transition = '', 200);
+    });
+
+    return winObj;
+  }
+
+  function focusWindow(id) {
+    if(!state.windows[id]) return;
+    if(state.activeWin && state.windows[state.activeWin]) {
+      state.windows[state.activeWin].el.classList.remove('active');
+      state.windows[state.activeWin].taskbarEl.classList.remove('active');
+    }
+    state.zCounter++;
+    state.windows[id].el.style.zIndex = state.zCounter;
+    state.windows[id].zIndex = state.zCounter;
+    state.windows[id].el.classList.add('active');
+    state.windows[id].taskbarEl.classList.add('active');
+    state.activeWin = id;
+    if(state.windows[id].winState === 'minimized') {
+      state.windows[id].winState = 'normal';
+      state.windows[id].el.classList.remove('minimized');
+    }
+  }
+
+  function closeWindow(id) {
+    if(!state.windows[id]) return;
+    const el = state.windows[id].el;
+    el.style.transition = 'opacity 0.15s, transform 0.15s';
+    el.style.opacity = '0'; el.style.transform = 'scale(0.95)';
+    setTimeout(() => {
+      el.remove();
+      state.windows[id].taskbarEl.remove();
+      delete state.windows[id];
+      if(state.apps[id]) delete state.apps[id];
+      if(state.activeWin === id) {
+        state.activeWin = null;
+        // Focus most recent
+        const wins = Object.values(state.windows);
+        if(wins.length) focusWindow(wins.sort((a,b)=>b.zIndex-a.zIndex)[0].id);
+      }
+      updateSidebar();
+    }, 150);
+  }
+
+  function minimizeWindow(id) {
+    if(!state.windows[id]) return;
+    state.windows[id].winState = 'minimized';
+    state.windows[id].el.classList.add('minimized');
+    state.windows[id].taskbarEl.classList.remove('active');
+    if(state.activeWin === id) state.activeWin = null;
+  }
+
+  function maximizeWindow(id) {
+    if(!state.windows[id]) return;
+    const win = state.windows[id];
+    if(win.winState === 'maximized') {
+      win.el.classList.remove('maximized');
+      win.el.style.cssText = `left:${win.x}px;top:${win.y}px;width:${win.w}px;height:${win.h}px;z-index:${win.zIndex}`;
+      win.winState = 'normal';
+      document.getElementById('maxbtn-'+id).textContent = 'crop_square';
+    } else {
+      win.x = parseInt(win.el.style.left)||0;
+      win.y = parseInt(win.el.style.top)||0;
+      win.w = win.el.offsetWidth;
+      win.h = win.el.offsetHeight;
+      win.el.classList.add('maximized');
+      win.winState = 'maximized';
+      document.getElementById('maxbtn-'+id).textContent = 'filter_none';
+    }
+  }
+
+  function toggleMinimize(id) {
+    if(!state.windows[id]) return;
+    if(state.windows[id].winState === 'minimized') focusWindow(id);
+    else if(state.activeWin === id) minimizeWindow(id);
+    else focusWindow(id);
+  }
+
+  function makeDraggable(id) {
+    const chrome = document.getElementById('chrome-'+id);
+    if(!chrome) return;
+    let dragging=false, ox=0, oy=0;
+    chrome.addEventListener('mousedown', e => {
+      if(e.target.classList.contains('win-dot')||e.target.classList.contains('win-btn')||e.target.tagName==='SPAN'&&e.target.classList.contains('ms')) return;
+      if(state.windows[id].winState==='maximized') return;
+      dragging=true;
+      const el = state.windows[id].el;
+      ox = e.clientX - el.offsetLeft;
+      oy = e.clientY - el.offsetTop;
+      el.classList.add('dragging');
+      e.preventDefault();
+    });
+    document.addEventListener('mousemove', e => {
+      if(!dragging) return;
+      const desk = document.getElementById('desktop');
+      const el = state.windows[id].el;
+      if(!el) { dragging=false; return; }
+      let nx = e.clientX - ox, ny = e.clientY - oy;
+      nx = Math.max(0, Math.min(nx, desk.clientWidth - el.offsetWidth));
+      ny = Math.max(0, Math.min(ny, desk.clientHeight - el.offsetHeight));
+      el.style.left = nx + 'px'; el.style.top = ny + 'px';
+      // Snap indicators
+      const snap = document.getElementById('snap-indicator');
+      const dw = desk.clientWidth, dh = desk.clientHeight;
+      if(e.clientX < 40) { snap.style.cssText='display:block;left:0;top:0;width:50%;height:100%'; }
+      else if(e.clientX > dw - 40) { snap.style.cssText='display:block;left:50%;top:0;width:50%;height:100%'; }
+      else if(e.clientY < 30) { snap.style.cssText='display:block;left:0;top:0;width:100%;height:100%'; }
+      else { snap.style.display='none'; }
+    });
+    document.addEventListener('mouseup', e => {
+      if(!dragging) return;
+      dragging=false;
+      const el = state.windows[id]; if(!el) return;
+      state.windows[id].el.classList.remove('dragging');
+      document.getElementById('snap-indicator').style.display='none';
+      const desk = document.getElementById('desktop');
+      const dw = desk.clientWidth;
+      if(e.clientX < 40) snapWindow(id,'left');
+      else if(e.clientX > dw - 40) snapWindow(id,'right');
+      else if(e.clientY < 30) { state.windows[id].winState='normal'; maximizeWindow(id); }
+    });
+  }
+
+  function snapWindow(id, side) {
+    const win = state.windows[id]; if(!win) return;
+    win.x = parseInt(win.el.style.left)||0;
+    win.y = parseInt(win.el.style.top)||0;
+    win.w = win.el.offsetWidth; win.h = win.el.offsetHeight;
+    win.el.classList.remove('snap-left','snap-right','maximized');
+    win.el.classList.add('snap-'+side);
+    win.winState = 'snapped-'+side;
+  }
+
+  function makeResizable(id, minW, minH) {
+    ['se','e','s'].forEach(dir => {
+      const handle = document.getElementById('r'+dir+'-'+id);
+      if(!handle) return;
+      let resizing=false, ox=0, oy=0, ow=0, oh=0;
+      handle.addEventListener('mousedown', e => {
+        if(state.windows[id].winState!=='normal') return;
+        resizing=true; ox=e.clientX; oy=e.clientY;
+        ow=state.windows[id].el.offsetWidth; oh=state.windows[id].el.offsetHeight;
+        e.stopPropagation(); e.preventDefault();
+      });
+      document.addEventListener('mousemove', e => {
+        if(!resizing||!state.windows[id]) return;
+        const el = state.windows[id].el;
+        const dx=e.clientX-ox, dy=e.clientY-oy;
+        if(dir==='se'||dir==='e') el.style.width=Math.max(minW, ow+dx)+'px';
+        if(dir==='se'||dir==='s') el.style.height=Math.max(minH, oh+dy)+'px';
+      });
+      document.addEventListener('mouseup', () => { resizing=false; });
+    });
+  }
+
+  function updateSidebar() {
+    // update sidebar active states based on open apps
+  }
+
+  // ---- APP REGISTRY ----
+  const appDefs = [
+    { id:'terminal', label:'Terminal', icon:'terminal', color:'#0d1117', launch: launchTerminal },
+    { id:'explorer', label:'File Explorer', icon:'folder', color:'#e67e22', launch: launchExplorer },
+    { id:'ai', label:'Architect AI', icon:'smart_toy', color:'#0040e0', launch: launchAI },
+    { id:'taskmanager', label:'Task Manager', icon:'monitoring', color:'#1a7a4a', launch: launchTaskManager },
+    { id:'settings', label:'Settings', icon:'settings', color:'#434656', launch: launchSettings },
+    { id:'notes', label:'Notes', icon:'edit_note', color:'#c24100', launch: launchNotes },
+    { id:'texteditor', label:'Text Editor', icon:'code', color:'#0040e0', launch: launchTextEditor },
+    { id:'mindmap', label:'Thought Canvas', icon:'share', color:'#c24100', launch: launchThoughtCanvas },
+  ];
+
+  function openApp(appId, opts={}) {
+    const def = appDefs.find(a=>a.id===appId);
+    if(!def) return;
+    const winId = appId + (opts.unique ? '-'+Date.now() : '');
+    if(state.windows[winId]) { focusWindow(winId); return; }
+    const desk = document.getElementById('desktop');
+    const dw = desk.clientWidth, dh = desk.clientHeight;
+    const offset = Object.keys(state.windows).length * 22;
+    const defaults = {
+      terminal: { w:640, h:380, x:80+offset, y:60+offset },
+      explorer: { w:720, h:480, x:60+offset, y:50+offset },
+      ai:       { w:420, h:540, x:dw-450+offset, y:40+offset },
+      taskmanager: { w:540, h:420, x:120+offset, y:80+offset },
+      settings: { w:580, h:440, x:140+offset, y:60+offset },
+      notes:    { w:560, h:440, x:100+offset, y:60+offset },
+      texteditor: { w:640, h:460, x:90+offset, y:60+offset },
+    };
+    const d = defaults[appId] || { w:500, h:380, x:80+offset, y:60+offset };
+    const win = createWindow({ id:winId, title:def.label, icon:def.icon, app:appId,
+      x: Math.min(d.x, dw-d.w-20), y: Math.min(d.y, dh-d.h-20),
+      w:d.w, h:d.h, ...opts });
+    def.launch(win, opts);
+    showNotif(def.label, `${def.label} launched`, def.icon, 'info');
+    state.history.push({ action:'openApp', app:appId, time: Date.now() });
+  }
+
+  function toggleApp(name) { /* placeholder */ }
+
+  // ---- NOTIFICATIONS ----
+  function logPush(title, msg, timeStr) {
+    const lg = document.getElementById('notif-center-logs');
+    if(!lg) return;
+    const item = document.createElement('div');
+    item.className = 'notif-log';
+    item.innerHTML = `<div class="time">${timeStr}</div><div class="text"><strong style="color:var(--on-surface)">${title}</strong><br>${msg}</div>`;
+    lg.prepend(item);
+  }
+
+  function toggleNotifCenter() {
+    const nc = document.getElementById('notif-center');
+    if(nc.classList.contains('open')) nc.classList.remove('open');
+    else nc.classList.add('open');
+  }
+
+  function showNotif(title, msg, icon='notifications', type='info', dur=4000) {
+    const now = new Date();
+    const timeStr = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+    logPush(title, msg, timeStr);
+
+    if(!state.prefs.notifications) return;
+    const stack = document.getElementById('notif-stack');
+    const id = 'n' + Date.now();
+    const el = document.createElement('div');
+    el.className = 'notif-toast'; el.id = id;
+    el.innerHTML = `
+      <span class="ms ms-fill notif-icon ${type}">${icon}</span>
+      <div class="notif-content">
+        <div class="notif-title">${title}</div>
+        <div class="notif-msg">${msg}</div>
+        <div class="notif-progress"><div class="notif-progress-bar" style="animation-duration:${dur}ms"></div></div>
+      </div>
+      <span class="ms notif-close" onclick="OS.dismissNotif('${id}')">close</span>
+    `;
+    el.onclick = (e) => { if(!e.target.classList.contains('notif-close')) dismissNotif(id); };
+    stack.appendChild(el);
+    let timer = setTimeout(() => dismissNotif(id), dur);
+    el.addEventListener('mouseenter', () => clearTimeout(timer));
+    el.addEventListener('mouseleave', () => { timer = setTimeout(() => dismissNotif(id), dur/2); });
+  }
+
+  function dismissNotif(id) {
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.classList.add('removing');
+    setTimeout(() => el.remove(), 250);
+  }
+
+  // ---- TERMINAL APP ----
+  function launchTerminal(win) {
+    const body = document.getElementById('body-'+win.id);
+    body.innerHTML = `
+      <div class="term-body" style="background:#0d1117">
+        <div class="term-output" id="term-out-${win.id}" style="color:#58a6ff;line-height:1.6;font-family:var(--font-mono);font-size:12px;flex:1;overflow-y:auto;white-space:pre-wrap"></div>
+        <div class="term-input-row" style="display:flex;align-items:center;border-top:1px solid #21262d;padding-top:8px">
+          <span style="color:#3fb950;font-size:11px">native-bridge@tactile:~$ </span>
+          <input class="term-input" id="term-in-${win.id}" type="text" style="flex:1;background:transparent;border:none;outline:none;color:#e6edf3;font-family:var(--font-mono);font-size:12px;margin-left:6px" spellcheck="false"/>
+        </div>
+      </div>`;
+    const out = document.getElementById('term-out-'+win.id);
+    const inp = document.getElementById('term-in-'+win.id);
+    inp.focus();
+
+    function termPrint(text) {
+        // Simple ANSI stripping for neatness since we don't have xterm.js
+        let clean = text.replace(/[\u001b\u009b][[()#;?]*(?:[0-9]{1,4}(?:;[0-9]{0,4})*)?[0-9A-ORZcf-nqry=><]/g, '');
+        out.innerHTML += escHtml(clean);
+        out.scrollTop = out.scrollHeight;
+    }
+
+    const wsListener = (e) => {
+        if(e.detail.type === 'pty_data') termPrint(e.detail.data);
+    };
+    document.addEventListener('EngineWSMessage', wsListener);
+
+    inp.addEventListener('keydown', e => {
+      if(e.key==='Enter') {
+          const val = inp.value;
+          inp.value = '';
+          if(EngineWS && EngineWS.readyState === WebSocket.OPEN) {
+              EngineWS.send(JSON.stringify({ type: 'pty_in', data: val + '\r' }));
+          } else {
+              termPrint('Error: Native bridge is disconnected.\n');
+          }
+      } else if (e.key==='l'&&e.ctrlKey) { e.preventDefault(); out.innerHTML=''; }
+    });
+
+    body.addEventListener('click', () => inp.focus());
+    state.apps[win.id] = { type:'terminal' };
+  }
+
+  // ---- FILE EXPLORER ----
+  function launchExplorer(win, opts={}) {
+    const body = document.getElementById('body-'+win.id);
+    let cwd = opts.path || 'root';
+    let history = [cwd];
+    let histIdx = 0;
+    let viewMode = 'grid'; // grid | list
+    let selected = null;
+    let dirChildren = [];
+
+    const wsListener = (e) => {
+        const msg = e.detail;
+        if(msg.type === 'fs_dir_data' && msg.path === cwd) {
+            dirChildren = msg.fullChildrenData || [];
+            renderContentOnly();
+        } else if(msg.type.startsWith('fs_') && msg.type !== 'fs_dir_data') {
+            if(EngineWS && EngineWS.readyState === WebSocket.OPEN) {
+                EngineWS.send(JSON.stringify({ type: 'fs_read_dir', path: cwd }));
+            }
+        }
+    };
+    document.addEventListener('EngineWSMessage', wsListener);
+    
+    // Initial fetch
+    setTimeout(()=>{ if(EngineWS && EngineWS.readyState === WebSocket.OPEN) EngineWS.send(JSON.stringify({ type: 'fs_read_dir', path: cwd })); }, 200);
+
+    // cleanup
+    const closeChecker = setInterval(()=>{
+        if(!document.getElementById('body-'+win.id)){ document.removeEventListener('EngineWSMessage',wsListener); clearInterval(closeChecker); }
+    },1000);
+
+    function renderContentOnly() {
+        const pathDisplay = '/'+cwd.replace('root', '~');
+        const cont = document.getElementById('exp-content-'+win.id);
+        const status = document.getElementById('exp-status-'+win.id);
+        if(!cont) { render(); return; }
+        
+        cont.className = 'explorer-content ' + (viewMode==='list'?'list-view':'');
+        cont.innerHTML = dirChildren.length===0 ? '<div style="grid-column:1/-1;text-align:center;color:var(--outline);padding:40px;font-family:var(--font-display);font-size:12px">Empty folder</div>' : dirChildren.map(item=>{
+              const fp = cwd+'/'+item.name;
+              const isDir = item.type==='dir';
+              const icon = isDir ? 'folder' : getFileIcon(item.name);
+              const iconColor = isDir ? 'var(--accent)' : 'var(--primary)';
+              return `<div class="file-item ${viewMode==='list'?'list-item':''}" id="fi-${win.id}-${item.name}" onclick="explorerSelect_${win.id}('${item.name}')" ondblclick="${isDir?`explorerGo_${win.id}('${fp}')`:`openNativeFile('${fp}', '${item.name}')`}" oncontextmenu="fileCtxMenu(event,'${fp}','${item.name}','${win.id}')"><span class="ms ms-fill" style="color:${iconColor}">${icon}</span><div class="file-item-name">${escHtml(item.name)}</div>${viewMode==='list'?`<div class="file-meta">${item.size||''}</div><div class="file-meta">${item.modified||''}</div>`:''}</div>`;
+        }).join('');
+        
+        if(status) status.innerHTML = `<span>${dirChildren.length} item${dirChildren.length!==1?'s':''}</span>${selected?`<span>Selected: ${selected}</span>`:''}<span style="margin-left:auto">Native Node.js FS <span class="ms ms-fill" style="color:var(--success);font-size:12px;margin-left:4px">cloud_done</span></span>`;
+    }
+
+    function render() {
+      const pathDisplay = '/'+cwd.replace('root', '~');
+      body.innerHTML = `
+        <div class="explorer-toolbar">
+          <button class="explorer-toolbar-btn" onclick="explorerNav_${win.id}(-1)" title="Back"><span class="ms">arrow_back</span></button>
+          <button class="explorer-toolbar-btn" onclick="explorerNav_${win.id}(1)" title="Forward"><span class="ms">arrow_forward</span></button>
+          <button class="explorer-toolbar-btn" onclick="explorerUp_${win.id}()" title="Up"><span class="ms">arrow_upward</span></button>
+          <div class="path-bar">${escHtml(pathDisplay)}</div>
+          <button class="explorer-toolbar-btn" onclick="explorerRefresh_${win.id}()" title="Refresh"><span class="ms">refresh</span></button>
+          <button class="explorer-toolbar-btn" onclick="explorerToggleView_${win.id}()" title="Toggle View"><span class="ms" id="vbtn-${win.id}">${viewMode==='grid'?'list':'grid_view'}</span></button>
+          <button class="explorer-toolbar-btn" onclick="explorerNewFolder_${win.id}()" title="New Folder"><span class="ms">create_new_folder</span></button>
+        </div>
+        <div class="explorer-layout">
+          <div class="explorer-sidebar">
+            <div class="exp-sidebar-header">Locations</div>
+            ${['root','root/documents','root/downloads','root/projects','root/system'].map(p=>`
+              <div class="exp-sidebar-item ${cwd===p?'active':''}" onclick="explorerGo_${win.id}('${p}')">
+                <span class="ms ms-fill">${p==='root'?'home':p.includes('documents')?'description':p.includes('downloads')?'download':p.includes('projects')?'folder_special':'settings'}</span>
+                ${p==='root'?'Home':p.split('/').pop().charAt(0).toUpperCase()+p.split('/').pop().slice(1)}
+              </div>
+            `).join('')}
+          </div>
+          <div class="explorer-content ${viewMode==='list'?'list-view':''}" id="exp-content-${win.id}">
+            ${dirChildren.length===0 ? '<div style="grid-column:1/-1;text-align:center;color:var(--outline);padding:40px;font-family:var(--font-display);font-size:12px">Empty folder</div>' : ''}
+            ${dirChildren.map(item=>{
+              const fp = cwd+'/'+item.name;
+              const isDir = item.type==='dir';
+              const icon = isDir ? 'folder' : getFileIcon(item.name);
+              const iconColor = isDir ? 'var(--accent)' : 'var(--primary)';
+              return `<div class="file-item ${viewMode==='list'?'list-item':''}" id="fi-${win.id}-${item.name}" 
+                onclick="explorerSelect_${win.id}('${item.name}')"
+                ondblclick="${isDir?`explorerGo_${win.id}('${fp}')`:`openNativeFile('${fp}', '${item.name}')`}"
+                oncontextmenu="fileCtxMenu(event,'${fp}','${item.name}','${win.id}')">
+                <span class="ms ms-fill" style="color:${iconColor}">${icon}</span>
+                <div class="file-item-name">${escHtml(item.name)}</div>
+                ${viewMode==='list'?`<div class="file-meta">${item.size||''}</div><div class="file-meta">${item.modified||''}</div>`:''}
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+        <div class="exp-status" id="exp-status-${win.id}">
+          <span>${dirChildren.length} item${dirChildren.length!==1?'s':''}</span>
+          ${selected?`<span>Selected: ${selected}</span>`:''}
+          <span style="margin-left:auto">Native Node.js FS <span class="ms ms-fill" style="color:var(--success);font-size:12px;margin-left:4px">cloud_done</span></span>
+        </div>
+      `;
+    }
+
+    // Attach nav functions to window scope
+    window[`explorerGo_${win.id}`] = (path) => { cwd=path; history=history.slice(0,histIdx+1); history.push(path); histIdx=history.length-1; selected=null; if(EngineWS && EngineWS.readyState===WebSocket.OPEN) EngineWS.send(JSON.stringify({type:'fs_read_dir',path:cwd})); else render(); };
+    window[`explorerNav_${win.id}`] = (dir) => { const ni=histIdx+dir; if(ni>=0&&ni<history.length){histIdx=ni;cwd=history[histIdx];selected=null; if(EngineWS && EngineWS.readyState===WebSocket.OPEN) EngineWS.send(JSON.stringify({type:'fs_read_dir',path:cwd})); else render();} };
+    window[`explorerUp_${win.id}`] = () => { const p=cwd.split('/'); if(p.length>1){p.pop();window[`explorerGo_${win.id}`](p.join('/'));} };
+    window[`explorerRefresh_${win.id}`] = () => { if(EngineWS && EngineWS.readyState===WebSocket.OPEN) EngineWS.send(JSON.stringify({type:'fs_read_dir',path:cwd})); else render(); };
+    window[`explorerToggleView_${win.id}`] = () => { viewMode=viewMode==='grid'?'list':'grid'; render(); };
+    window[`explorerSelect_${win.id}`] = (name) => {
+      if(selected===name){selected=null;}else{selected=name;}
+      document.querySelectorAll(`#exp-content-${win.id} .file-item`).forEach(el=>el.classList.remove('selected'));
+      if(selected) { const el=document.getElementById(`fi-${win.id}-${selected}`); if(el) el.classList.add('selected'); }
+    };
+    window[`explorerNewFolder_${win.id}`] = () => {
+      const name = prompt('Folder name:');
+      if(!name) return;
+      const np = cwd+'/'+name;
+      if(EngineWS && EngineWS.readyState===WebSocket.OPEN) {
+          EngineWS.send(JSON.stringify({type:'fs_mkdir',path:np}));
+          showNotif('Explorer',`Folder "${name}" created natively`,'create_new_folder','success');
+      }
+    };
+
+    render();
+    state.apps[win.id] = { type:'explorer', cwd };
+  }
+
+  function fileCtxMenu(e, fp, name, winId) {
+    e.preventDefault();
+    const items = [
+      { icon:'open_in_new', label:'Open Native', action:()=>{ openNativeFile(fp,name); } },
+      { icon:'edit', label:'Rename Native', action:()=>{ const nn=prompt('New name:',name); if(nn&&nn!==name) renameNativeFile(fp,name,nn,winId); } },
+      { sep:true },
+      { icon:'delete', label:'Delete Host File', action:()=>{ if(confirm(`Delete "${name}" from actual host drive?`)) deleteNativeFile(fp,name,winId); }, danger:true },
+    ];
+    showCtxMenu(e.clientX, e.clientY, items);
+  }
+
+  window.openNativeFile = (fp, name) => {
+      if(EngineWS && EngineWS.readyState===WebSocket.OPEN) {
+          const handler = (e) => {
+              if(e.detail.type==='fs_file_data' && e.detail.path===fp) {
+                  openApp('texteditor',{filePath:fp,fileName:name, contentRaw: e.detail.content});
+                  document.removeEventListener('EngineWSMessage', handler);
+              }
+          };
+          document.addEventListener('EngineWSMessage', handler);
+          EngineWS.send(JSON.stringify({type:'fs_read_file',path:fp}));
+      }
+  };
+
+  function renameNativeFile(fp,oldName,newName,winId){
+    const parentPath=fp.split('/').slice(0,-1).join('/');
+    const newFp=parentPath+'/'+newName;
+    if(EngineWS && EngineWS.readyState===WebSocket.OPEN) EngineWS.send(JSON.stringify({type:'fs_rename',oldPath:fp,newPath:newFp}));
+  }
+
+  function deleteNativeFile(fp,name,winId){
+    if(EngineWS && EngineWS.readyState===WebSocket.OPEN) EngineWS.send(JSON.stringify({type:'fs_delete',path:fp}));
+  }
+
+  function getFileIcon(name) {
+    const ext = name.split('.').pop().toLowerCase();
+    const map = { html:'code', css:'style', js:'javascript', ts:'javascript', py:'terminal', dart:'code', json:'data_object', md:'description', txt:'article', pdf:'picture_as_pdf', png:'image', jpg:'image', jpeg:'image', gif:'image', svg:'image', zip:'folder_zip', pkg:'install_desktop', yaml:'settings', ini:'settings', sys:'settings', log:'subject' };
+    return map[ext] || 'insert_drive_file';
+  }
+
+  // ---- TEXT EDITOR ----
+  function launchTextEditor(win, opts={}) {
+    const body = document.getElementById('body-'+win.id);
+    const filePath = opts.filePath || null;
+    const fileName = opts.fileName || 'untitled.txt';
+    let content = '';
+    if(opts.contentRaw !== undefined) content = opts.contentRaw;
+    else if(filePath && state.fs[filePath]) content = state.fs[filePath].content || '';
+
+    body.innerHTML = `
+      <div style="display:flex;flex-direction:column;height:100%">
+        <div style="display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--surface-high);border-bottom:2px solid var(--on-surface)">
+          <span class="ms ms-fill" style="font-size:14px;color:var(--primary)">code</span>
+          <span style="font-family:var(--font-display);font-weight:700;font-size:11px;flex:1">${escHtml(fileName)}</span>
+          <button onclick="saveTextFile_${win.id}()" style="padding:4px 12px;background:var(--primary);color:white;border:2px solid var(--on-surface);border-radius:8px;font-family:var(--font-display);font-weight:700;font-size:10px;cursor:pointer;text-transform:uppercase;letter-spacing:0.05em">Save</button>
+        </div>
+        <textarea id="te-${win.id}" style="flex:1;border:none;outline:none;padding:16px;font-family:var(--font-mono);font-size:12px;line-height:1.6;resize:none;background:var(--white);color:var(--on-surface);user-select:text">${escHtml(content)}</textarea>
+        <div style="padding:4px 12px;background:var(--surface-high);border-top:2px solid var(--outline-light);font-family:var(--font-display);font-size:9px;color:var(--outline);display:flex;gap:16px">
+          <span id="te-lines-${win.id}">Lines: 1</span>
+          <span>UTF-8</span>
+          <span>${fileName.split('.').pop().toUpperCase()}</span>
+        </div>
+      </div>
+    `;
+    const ta = document.getElementById('te-'+win.id);
+    ta.addEventListener('input', () => {
+      document.getElementById('te-lines-'+win.id).textContent = 'Lines: '+(ta.value.split('\n').length);
+    });
+    document.getElementById('te-lines-'+win.id).textContent = 'Lines: '+(content.split('\n').length||1);
+
+    window[`saveTextFile_${win.id}`] = () => {
+      let finalPath = filePath;
+      if(!finalPath) {
+          const name = prompt('Save native file as:', fileName);
+          if(!name) return;
+          finalPath = 'root/documents/'+name;
+      }
+      if(EngineWS && EngineWS.readyState===WebSocket.OPEN) {
+          EngineWS.send(JSON.stringify({type:'fs_write_file',path:finalPath,content:document.getElementById('te-'+win.id).value}));
+          showNotif('Text Editor', 'File saved natively to host', 'save', 'success');
+      }
+    };
+  }
+
+  // ---- AI ASSISTANT ----
+  const aiResponses = {
+    default: [
+      "I'm analyzing your workspace environment. What would you like to optimize?",
+      "TactileOS v2.0 is running smoothly. I'm monitoring all processes for you.",
+      "I can help you organize files, launch apps, or analyze system performance.",
+      "Your workspace looks productive. Shall I suggest any improvements?",
+      "I've detected 3 large files in your downloads folder. Want me to help clean up?",
+    ],
+    open: ["Opening the app for you right away!", "Launching now — stand by.", "App is loading. I've brought it to focus."],
+    file: ["I found several relevant files in your documents folder.", "Your file system is well-organized. I can see the structure clearly.", "Files retrieved. Would you like me to open any of them?"],
+    terminal: ["Terminal is great for power users. Try `help` to see all commands.", "I can execute commands on your behalf if you prefer.", "The terminal gives you full system access. Use it wisely!"],
+    perf: ["System is running at optimal performance. CPU at ~23%, Memory at 4.2GB.", "Performance looks good! No background processes consuming excessive resources.", "TactileOS is optimized for your hardware configuration."],
+    hello: ["Hello, Architect! How can I reshape your digital workspace today?", "Welcome back! I'm ready to assist.", "Hey there! Let's build something great together."],
+  };
+
+  function launchAI(win) {
+    const body = document.getElementById('body-'+win.id);
+    let msgs = [{ role:'bot', text:"Welcome back, Architect. Hybrid Node-Engine initialized. I'm connected to your local backend structure." }];
+    let engine = 'gemini';
+
+    function renderAI() {
+      body.innerHTML = `
+        <div class="ai-header">
+          <div class="ai-avatar"><span class="ms ms-fill" style="color:white">smart_toy</span></div>
+          <div class="ai-header-info">
+            <div class="ai-header-name">Architect AI</div>
+            <div style="font-size:10px;margin-top:2px;display:flex;align-items:center;gap:6px">
+                <select id="engine-sel-${win.id}" onchange="setEngine_${win.id}(this.value)" style="background:var(--white);border:1px solid var(--outline-light);font-family:var(--font-display);font-size:9px;border-radius:4px;outline:none;color:var(--on-surface);">
+                    <option value="gemini" ${engine==='gemini'?'selected':''}>Gemini Pro</option>
+                    <option value="claude" ${engine==='claude'?'selected':''}>Claude 3 Opus</option>
+                    <option value="ollama" ${engine==='ollama'?'selected':''}>Ollama Local</option>
+                </select>
+            </div>
+          </div>
+          <button class="win-btn" onclick="OS.showNotif('AI Config','Hybrid Switch to '+document.getElementById('engine-sel-${win.id}').value,'swap_horiz','info')" title="Switch Bridge"><span class="ms">swap_horiz</span></button>
+        </div>
+        <div class="ai-messages" id="ai-msgs-${win.id}">
+          ${msgs.map(m=>`
+            <div class="ai-msg ${m.role}">
+              ${m.role==='bot'?`<div class="ai-avatar" style="width:28px;height:28px;font-size:14px;flex-shrink:0"><span class="ms ms-fill" style="color:var(--primary)">smart_toy</span></div>`:``}
+              <div class="ai-bubble">${m.text}</div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="ai-input-row">
+          <input class="ai-input" id="ai-inp-${win.id}" placeholder="Message ${engine.charAt(0).toUpperCase()+engine.slice(1)} Engine..." autocomplete="off"/>
+          <button class="ai-send" onclick="aiSend_${win.id}()"><span class="ms ms-fill">send</span></button>
+        </div>
+      `;
+      const msgDiv = document.getElementById('ai-msgs-'+win.id);
+      msgDiv.scrollTop = msgDiv.scrollHeight;
+      document.getElementById('ai-inp-'+win.id).addEventListener('keydown', e => { if(e.key==='Enter') window[`aiSend_${win.id}`](); });
+    }
+    
+    window[`setEngine_${win.id}`] = (v) => { engine = v; OS.showNotif('AI Bridged','Connected to '+v,'device_hub','success'); renderAI(); };
+
+    window[`aiSend_${win.id}`] = () => {
+      const inp = document.getElementById('ai-inp-'+win.id);
+      const txt = inp.value.trim(); if(!txt) return;
+      msgs.push({ role:'user', text: escHtml(txt) });
+      inp.value = '';
+
+      // Show typing
+      msgs.push({ role:'bot', text:'<div class="ai-typing"><span></span><span></span><span></span></div>' });
+      renderAI();
+
+      setTimeout(() => {
+        msgs.pop(); // remove typing
+        const lower = txt.toLowerCase();
+        let resp;
+        if(lower.includes('hello')||lower.includes('hi')||lower.includes('hey')) resp = pick(aiResponses.hello);
+        else if(lower.includes('open')||lower.includes('launch')) { resp = pick(aiResponses.open); tryOpenFromMsg(lower); }
+        else if(lower.includes('file')||lower.includes('document')) resp = pick(aiResponses.file);
+        else if(lower.includes('terminal')||lower.includes('command')) resp = pick(aiResponses.terminal);
+        else if(lower.includes('performance')||lower.includes('cpu')||lower.includes('memory')) resp = pick(aiResponses.perf);
+        else resp = pick(aiResponses.default);
+        msgs.push({ role:'bot', text: resp });
+        renderAI();
+      }, 1200 + Math.random()*600);
+    };
+
+    function tryOpenFromMsg(msg) {
+      if(msg.includes('terminal')) setTimeout(()=>openApp('terminal'),500);
+      else if(msg.includes('file')||msg.includes('explorer')) setTimeout(()=>openApp('explorer'),500);
+      else if(msg.includes('setting')) setTimeout(()=>openApp('settings'),500);
+      else if(msg.includes('note')) setTimeout(()=>openApp('notes'),500);
+    }
+
+    renderAI();
+    state.apps[win.id] = { type:'ai' };
+  }
+
+  // ---- TASK MANAGER ----
+  function launchTaskManager(win) {
+    const body = document.getElementById('body-'+win.id);
+    let tab = 'processes';
+    let perfData = { cpu: Array(40).fill(0) }; // Live points
+    let latestCpu = 0, latestMem = 0, totalMem = 16000, acState = true;
+
+    const wsListener = (e) => {
+        if(e.detail.type === 'telemetry_data') {
+            const d = e.detail.data;
+            latestCpu = Math.round(d.cpuLoad);
+            latestMem = Math.round(d.memUsed / (1024*1024));
+            totalMem = Math.round(d.memTotal / (1024*1024));
+            acState = d.acConnected;
+            perfData.cpu.push(latestCpu);
+            perfData.cpu.shift();
+            renderTM();
+        }
+    };
+    document.addEventListener('EngineWSMessage', wsListener);
+
+    function renderTM() {
+      const procs = Object.values(state.windows).map((w,i) => ({
+        id: w.id, name: w.title, icon: w.icon||'apps',
+        cpu: Math.max(1, Math.floor(latestCpu / (i+2))),
+        mem: Math.floor((latestMem/10)/(i+2)),
+        pid: 1000+i
+      }));
+      procs.unshift({id:'native_bridge',name:'Dual-Process Engine',icon:'terminal',cpu:latestCpu,mem:latestMem,pid:1});
+
+      const uptime = Math.floor(performance.now()/1000);
+
+      body.innerHTML = `
+        <div class="tm-body">
+          <div class="tm-tabs">
+            <div class="tm-tab ${tab==='processes'?'active':''}" onclick="tmTab_${win.id}('processes')">Processes</div>
+            <div class="tm-tab ${tab==='performance'?'active':''}" onclick="tmTab_${win.id}('performance')">Performance</div>
+          </div>
+          ${tab==='processes'?`
+            <div class="tm-content">
+              <div class="proc-table-header">
+                <span style="flex:1">Process (Native Sync)</span>
+                <span style="min-width:80px">CPU</span>
+                <span style="min-width:80px">Memory</span>
+                <span style="min-width:28px"></span>
+              </div>
+              ${procs.map(p=>`
+                <div class="process-row">
+                  <span class="ms ms-fill process-icon">${p.icon}</span>
+                  <div style="flex:1">
+                    <div class="process-name">${p.name}</div>
+                    <div style="font-size:9px;color:var(--outline)">PID ${p.pid}</div>
+                  </div>
+                  <div class="stat-bar">
+                    <div class="stat-label">${p.cpu}%</div>
+                    <div class="stat-track"><div class="stat-fill cpu" style="width:${p.cpu}%"></div></div>
+                  </div>
+                  <div class="stat-bar">
+                    <div class="stat-label">${p.mem} MB</div>
+                    <div class="stat-track"><div class="stat-fill mem" style="width:${(p.mem/totalMem)*100}%"></div></div>
+                  </div>
+                  ${p.id!=='native_bridge'?`<button class="kill-btn" onclick="OS.closeWindow('${p.id}');tmRefresh_${win.id}()"><span class="ms">close</span></button>`:'<div style="width:28px"></div>'}
+                </div>
+              `).join('')}
+            </div>
+          `:`
+            <div class="perf-grid">
+              <div class="perf-card">
+                <div class="perf-card-title">Live Node.js Telemetry CPU</div>
+                <div class="perf-big">${latestCpu}%</div>
+                <div class="perf-sub">Host Machine Processing Load</div>
+                <canvas id="cpu-chart-${win.id}" width="200" height="40" style="width:100%;height:40px;margin-top:8px"></canvas>
+              </div>
+              <div class="perf-card">
+                <div class="perf-card-title">Active Memory Bridge</div>
+                <div class="perf-big">${(latestMem/1024).toFixed(1)} GB</div>
+                <div class="perf-sub">of ${(totalMem/1024).toFixed(1)} GB Allocation</div>
+                <div class="mini-chart">
+                  <div style="height:100%;background:rgba(194,65,0,0.15);display:flex;align-items:flex-end">
+                    <div style="width:100%;height:${(latestMem/totalMem)*100}%;background:var(--accent);transition:height 0.5s"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="perf-card">
+                <div class="perf-card-title">Core Power State</div>
+                <div class="perf-big" style="color:${acState?'var(--success)':'var(--error)'}">${acState?'CHARGING':'DISCHARGING'}</div>
+                <div class="perf-sub">AC Root Polled</div>
+              </div>
+              <div class="perf-card">
+                <div class="perf-card-title">Server Uptime</div>
+                <div class="perf-big" style="font-size:20px">${Math.floor(uptime/60)}m ${uptime%60}s</div>
+                <div class="perf-sub">Session Duration</div>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+      if(tab==='performance') {
+        const canvas = document.getElementById('cpu-chart-'+win.id);
+        if(canvas) {
+          const ctx = canvas.getContext('2d');
+          canvas.width = canvas.offsetWidth * devicePixelRatio || 200;
+          canvas.height = 40 * devicePixelRatio || 40;
+          ctx.scale(devicePixelRatio||1, devicePixelRatio||1);
+          const w=canvas.offsetWidth, h=40, pts=perfData.cpu;
+          ctx.beginPath();
+          pts.forEach((v,i)=>{ const x=i/pts.length*w, y=h-Math.max(2,(v/100*h)); i?ctx.lineTo(x,y):ctx.moveTo(x,y); });
+          ctx.strokeStyle='var(--primary)'; ctx.lineWidth=2; ctx.stroke();
+        }
+      }
+    }
+
+    window[`tmTab_${win.id}`] = (t) => { tab=t; renderTM(); };
+    window[`tmRefresh_${win.id}`] = () => renderTM();
+    renderTM();
+    
+    // Add cleanup on window close if user hits X
+    const closeChecker = setInterval(()=>{
+        if(!document.getElementById('body-'+win.id)){ document.removeEventListener('EngineWSMessage',wsListener); clearInterval(closeChecker); }
+    },1000);
+
+    state.apps[win.id] = { type:'taskmanager' };
+  }
+
+  // ---- SETTINGS ----
+  function launchSettings(win) {
+    const body = document.getElementById('body-'+win.id);
+    let section = 'appearance';
+    const sections = ['appearance','system','notifications','about'];
+
+    function renderSettings() {
+      body.innerHTML = `
+        <div class="settings-layout">
+          <div class="settings-nav">
+            ${sections.map(s=>`
+              <div class="settings-nav-item ${section===s?'active':''}" onclick="setSection_${win.id}('${s}')">
+                <span class="ms ms-fill">${{appearance:'palette',system:'tune',notifications:'notifications',about:'info'}[s]}</span>
+                ${s.charAt(0).toUpperCase()+s.slice(1)}
+              </div>
+            `).join('')}
+          </div>
+          <div class="settings-content">
+            ${renderSettingsSection(section)}
+          </div>
+        </div>
+      `;
+      attachSettingsEvents(win.id);
+    }
+
+    function renderSettingsSection(s) {
+      if(s==='appearance') return `
+        <div class="settings-section">
+          <div class="settings-title">Appearance</div>
+          <div class="settings-subtitle">Customize the look and feel of TactileOS</div>
+          <div class="settings-row">
+            <div class="settings-row-left">
+              <div class="settings-row-name">Accent Color</div>
+              <div class="settings-row-desc">Primary interface color</div>
+            </div>
+            <div class="color-swatches">
+              ${[['#0040e0','Blue'],['#c24100','Orange'],['#1a7a4a','Green'],['#7c3aed','Purple'],['#be185d','Pink']].map(([c,n])=>`
+                <div class="color-swatch ${state.prefs.accent===c?'selected':''}" style="background:${c}" onclick="setAccent_${win.id}('${c}')" title="${n}"></div>
+              `).join('')}
+            </div>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-left">
+              <div class="settings-row-name">Compact Taskbar</div>
+              <div class="settings-row-desc">Use smaller taskbar items</div>
+            </div>
+            <div class="toggle" id="tog-compact" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-left">
+              <div class="settings-row-name">Window Animations</div>
+              <div class="settings-row-desc">Smooth open/close transitions</div>
+            </div>
+            <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+          </div>
+        </div>
+      `;
+      if(s==='system') return `
+        <div class="settings-section">
+          <div class="settings-title">System</div>
+          <div class="settings-subtitle">Core system behavior and performance</div>
+          <div class="settings-row">
+            <div class="settings-row-left">
+              <div class="settings-row-name">Performance Mode</div>
+              <div class="settings-row-desc">Reduce animations for better speed</div>
+            </div>
+            <div class="toggle ${state.prefs.perfMode?'on':''}" id="tog-perf" onclick="togglePerf_${win.id}()"></div>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-left">
+              <div class="settings-row-name">Auto-save Sessions</div>
+              <div class="settings-row-desc">Restore windows on restart</div>
+            </div>
+            <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-left">
+              <div class="settings-row-name">Reset File System</div>
+              <div class="settings-row-desc">Restore default files and folders</div>
+            </div>
+            <button onclick="resetFS_${win.id}()" style="padding:6px 14px;background:var(--error);color:white;border:2px solid var(--on-surface);border-radius:8px;font-family:var(--font-display);font-weight:700;font-size:10px;cursor:pointer;text-transform:uppercase;letter-spacing:0.05em">Reset</button>
+          </div>
+        </div>
+      `;
+      if(s==='notifications') return `
+        <div class="settings-section">
+          <div class="settings-title">Notifications</div>
+          <div class="settings-subtitle">Control how TactileOS alerts you</div>
+          <div class="settings-row">
+            <div class="settings-row-left">
+              <div class="settings-row-name">Enable Notifications</div>
+              <div class="settings-row-desc">Show toast notifications</div>
+            </div>
+            <div class="toggle ${state.prefs.notifications?'on':''}" onclick="toggleNotifs_${win.id}()"></div>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-left">
+              <div class="settings-row-name">System Sounds</div>
+              <div class="settings-row-desc">Audio feedback for actions</div>
+            </div>
+            <div class="toggle" onclick="this.classList.toggle('on')"></div>
+          </div>
+        </div>
+      `;
+      return `
+        <div class="settings-section">
+          <div class="settings-title">About TactileOS</div>
+          <div style="padding:24px;background:var(--surface);border:2px solid var(--outline-light);border-radius:12px;text-align:center">
+            <div style="font-family:var(--font-display);font-weight:900;font-size:28px;color:var(--primary)">TactileOS</div>
+            <div style="font-family:var(--font-display);font-weight:700;font-size:12px;color:var(--outline);margin-top:4px">Version 2.0.0 — Neubrutalism Edition</div>
+            <div style="height:2px;background:var(--outline-light);border-radius:99px;margin:16px 0"></div>
+            <div style="font-size:11px;color:var(--on-surface-dim);line-height:1.6">
+              Built with ❤️ — A production-grade web OS<br>
+              Window Manager · Virtual FS · AI Assistant<br>
+              Terminal · Task Manager · Notes
+            </div>
+          </div>
+          <button onclick="OS.showNotif('Update','TactileOS is up to date! v2.0.0','system_update','success')" style="width:100%;padding:10px;background:var(--primary);color:white;border:2px solid var(--on-surface);border-radius:10px;font-family:var(--font-display);font-weight:700;font-size:11px;cursor:pointer;text-transform:uppercase;letter-spacing:0.08em;box-shadow:var(--shadow-hard-blue);margin-top:4px">Check for Updates</button>
+        </div>
+      `;
+    }
+
+    function attachSettingsEvents(wid) {
+      window[`setSection_${wid}`] = (s) => { section=s; renderSettings(); };
+      window[`setAccent_${wid}`] = (c) => {
+        state.prefs.accent = c;
+        document.documentElement.style.setProperty('--primary', c);
+        savePrefs(); renderSettings();
+        showNotif('Settings','Accent color updated','palette','success');
+      };
+      window[`togglePerf_${wid}`] = () => {
+        state.prefs.perfMode = !state.prefs.perfMode;
+        savePrefs(); renderSettings();
+        showNotif('Settings',`Performance mode ${state.prefs.perfMode?'enabled':'disabled'}`,'speed','info');
+      };
+      window[`toggleNotifs_${wid}`] = () => {
+        state.prefs.notifications = !state.prefs.notifications;
+        savePrefs(); renderSettings();
+      };
+      window[`resetFS_${wid}`] = () => {
+        state.fs = JSON.parse(JSON.stringify(defaultFS));
+        saveFS();
+        showNotif('System','File system reset to defaults','restore','success');
+      };
+    }
+
+    renderSettings();
+    state.apps[win.id] = { type:'settings' };
+  }
+
+  // ---- NOTES ----
+  function launchNotes(win) {
+    const body = document.getElementById('body-'+win.id);
+    let notes = JSON.parse(localStorage.getItem('tactileOS_notes')||'[]');
+    if(!notes.length) notes = [
+      { id:'n1', title:'Welcome to Notes', content:'This is your digital notepad.\n\nClick + to add a new note.\nYour notes are saved automatically.', modified: new Date().toLocaleDateString() },
+      { id:'n2', title:'Meeting Agenda', content:'1. Review Q2 metrics\n2. Plan v2.1 features\n3. Team sync', modified: new Date().toLocaleDateString() },
+    ];
+    let activeNote = notes[0]?.id || null;
+
+    function saveNotes() { localStorage.setItem('tactileOS_notes', JSON.stringify(notes)); }
+
+    function renderNotes() {
+      const note = notes.find(n=>n.id===activeNote);
+      body.innerHTML = `
+        <div class="notes-layout">
+          <div class="notes-list">
+            <div class="notes-list-header">
+              <span class="notes-list-title">Notes</span>
+              <div class="new-note-btn" onclick="newNote_${win.id}()"><span class="ms" style="font-size:14px">add</span></div>
+            </div>
+            <div class="notes-list-items">
+              ${notes.map(n=>`
+                <div class="note-item ${n.id===activeNote?'active':''}" onclick="selectNote_${win.id}('${n.id}')">
+                  <div class="note-item-title">${escHtml(n.title)}</div>
+                  <div class="note-item-preview">${escHtml(n.content.slice(0,40))}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          ${note?`
+            <div class="notes-editor">
+              <input class="notes-editor-title" id="note-title-${win.id}" value="${escHtml(note.title)}" placeholder="Note title..."/>
+              <textarea class="notes-editor-body" id="note-body-${win.id}" placeholder="Start writing...">${escHtml(note.content)}</textarea>
+            </div>
+          `:`<div style="flex:1;display:flex;align-items:center;justify-content:center;color:var(--outline);font-family:var(--font-display);font-size:13px">Select or create a note</div>`}
+        </div>
+      `;
+      if(note) {
+        document.getElementById('note-title-'+win.id).addEventListener('input', e => { note.title=e.target.value; saveNotes(); });
+        document.getElementById('note-body-'+win.id).addEventListener('input', e => { note.content=e.target.value; saveNotes(); });
+      }
+    }
+
+    window[`selectNote_${win.id}`] = (id) => { activeNote=id; renderNotes(); };
+    window[`newNote_${win.id}`] = () => {
+      const n = { id:'n'+Date.now(), title:'New Note', content:'', modified:new Date().toLocaleDateString() };
+      notes.unshift(n); activeNote=n.id; saveNotes(); renderNotes();
+    };
+
+    renderNotes();
+    state.apps[win.id] = { type:'notes' };
+  }
+
+  // ---- DESKTOP ICONS ----
+  function renderDesktopIcons() {
+    const grid = document.getElementById('desktop-grid');
+    const icons = [
+      { id:'explorer', label:'Files', icon:'folder', color:'#e67e22' },
+      { id:'terminal', label:'Terminal', icon:'terminal', color:'#0d1117' },
+      { id:'ai', label:'Architect AI', icon:'smart_toy', color:'#0040e0' },
+      { id:'notes', label:'Notes', icon:'edit_note', color:'#c24100' },
+      { id:'taskmanager', label:'Tasks', icon:'monitoring', color:'#1a7a4a' },
+      { id:'texteditor', label:'Editor', icon:'code', color:'#7c3aed' },
+      { id:'mindmap', label:'Mind Map', icon:'share', color:'#c24100' },
+      { id:'settings', label:'Settings', icon:'settings', color:'#434656' },
+    ];
+    grid.innerHTML = icons.map(ic=>`
+      <div class="app-icon" ondblclick="OS.openApp('${ic.id}')" oncontextmenu="appIconCtx(event,'${ic.id}','${ic.label}')">
+        <div class="app-icon-img" style="background:linear-gradient(135deg,white,var(--surface-high))">
+          <span class="ms ms-fill" style="color:${ic.color}">${ic.icon}</span>
+        </div>
+        <div class="app-icon-label">${ic.label}</div>
+      </div>
+    `).join('');
+  }
+
+  // ---- COMMAND PALETTE ----
+  const allCmds = [
+    { icon:'terminal', label:'Open Terminal', sub:'Launch terminal emulator', action:()=>openApp('terminal'), tag:'app' },
+    { icon:'folder', label:'Open File Explorer', sub:'Browse your virtual file system', action:()=>openApp('explorer'), tag:'app' },
+    { icon:'smart_toy', label:'Open Architect AI', sub:'Chat with your AI assistant', action:()=>openApp('ai'), tag:'app' },
+    { icon:'monitoring', label:'Open Task Manager', sub:'Monitor running processes', action:()=>openApp('taskmanager'), tag:'app' },
+    { icon:'settings', label:'Open Settings', sub:'System preferences', action:()=>openApp('settings'), tag:'app' },
+    { icon:'edit_note', label:'Open Notes', sub:'Your digital notepad', action:()=>openApp('notes'), tag:'app' },
+    { icon:'code', label:'Open Text Editor', sub:'Edit files and code', action:()=>openApp('texteditor'), tag:'app' },
+    { icon:'notifications', label:'Test Notification', sub:'Show a sample notification', action:()=>showNotif('TactileOS','System test notification','check_circle','success'), tag:'action' },
+    { icon:'lock', label:'Lock Screen', sub:'Secure your workspace', action:()=>lockScreen(), tag:'action' },
+    { icon:'refresh', label:'Reload Desktop', sub:'Refresh workspace', action:()=>location.reload(), tag:'action' },
+  ];
+
+  function openCmdPalette() {
+    const ov = document.getElementById('cmd-palette-overlay');
+    ov.classList.add('open');
+    const inp = document.getElementById('cmd-input');
+    inp.value = ''; inp.focus();
+    renderCmdResults('');
+  }
+
+  function closeCmdPalette(e) {
+    if(!e||e.target===document.getElementById('cmd-palette-overlay')) {
+      document.getElementById('cmd-palette-overlay').classList.remove('open');
+    }
+  }
+
+  let cmdSel = -1;
+  function renderCmdResults(q) {
+    const results = q ? allCmds.filter(c=>c.label.toLowerCase().includes(q)||c.sub.toLowerCase().includes(q)) : allCmds;
+    const res = document.getElementById('cmd-results');
+    if(!results.length) { res.innerHTML = '<div style="padding:20px;text-align:center;color:var(--outline);font-family:var(--font-display);font-size:12px">No results found</div>'; return; }
+    const byTag = {};
+    results.forEach(r => { if(!byTag[r.tag]) byTag[r.tag]=[];  byTag[r.tag].push(r); });
+    res.innerHTML = Object.entries(byTag).map(([tag,items])=>`
+      <div class="cmd-section">${tag==='app'?'Applications':tag==='action'?'Actions':'Files'}</div>
+      ${items.map((c,i)=>`
+        <div class="cmd-result" onclick="cmdRun(${allCmds.indexOf(c)})">
+          <span class="ms ms-fill">${c.icon}</span>
+          <div><div class="cmd-main">${c.label}</div><div class="cmd-sub">${c.sub}</div></div>
+        </div>
+      `).join('')}
+    `).join('');
+  }
+
+  function cmdRun(idx) {
+    if(allCmds[idx]) allCmds[idx].action();
+    document.getElementById('cmd-palette-overlay').classList.remove('open');
+  }
+
+  document.getElementById('cmd-input').addEventListener('input', e => renderCmdResults(e.target.value.toLowerCase()));
+  document.getElementById('cmd-input').addEventListener('keydown', e => {
+    if(e.key==='Escape') closeCmdPalette({target:document.getElementById('cmd-palette-overlay')});
+    if(e.key==='Enter') {
+      const first = document.querySelector('.cmd-result');
+      if(first) first.click();
+    }
+  });
+  window.cmdRun = cmdRun;
+
+  // ---- CONTEXT MENU ----
+  function showCtxMenu(x, y, items) {
+    const menu = document.getElementById('ctx-menu');
+    menu.innerHTML = items.map(item => item.sep ? '<div class="ctx-sep"></div>' :
+      `<div class="ctx-item ${item.danger?'danger':''}" onclick="ctxAction(${ctxActions.push(item.action)-1})">
+        <span class="ms ms-fill">${item.icon}</span>${item.label}
+      </div>`
+    ).join('');
+    menu.style.cssText = `display:block;left:${Math.min(x,window.innerWidth-200)}px;top:${Math.min(y,window.innerHeight-200)}px`;
+    document.addEventListener('click', hideCtx, { once:true });
+  }
+  let ctxActions = [];
+  function hideCtx() { document.getElementById('ctx-menu').style.display='none'; ctxActions=[]; }
+  window.ctxAction = (i) => { if(ctxActions[i]) ctxActions[i](); hideCtx(); };
+
+  // ---- DESKTOP CONTEXT MENU ----
+  document.getElementById('desktop').addEventListener('contextmenu', e => {
+    if(e.target.id==='desktop'||e.target.id==='desktop-grid'||e.target.id==='desktop-overlay'||e.target.id==='ws-label'||e.target.id==='desktop-widgets'||e.target.id==='particle-bg') {
+      e.preventDefault();
+      showCtxMenu(e.clientX, e.clientY, [
+        { icon:'add_box', label:'Create New App', action:()=> {
+            const name = prompt("Enter Application Name:");
+            if(name) {
+              const grid = document.getElementById('desktop-grid');
+              const icId = 'app_' + Date.now();
+              grid.innerHTML += `
+                <div class="app-icon" ondblclick="OS.openApp('terminal')" oncontextmenu="appIconCtx(event,'${icId}','${name}')">
+                  <div class="app-icon-img" style="background:linear-gradient(135deg,white,var(--surface-high))">
+                    <span class="ms ms-fill" style="color:var(--primary)">terminal_alt</span>
+                  </div>
+                  <div class="app-icon-label">${name}</div>
+                </div>`;
+              showNotif('Desktop', `Created app shortcut for ${name}`, 'add_box', 'success');
+            }
+        } },
+        { icon:'contrast', label:'Toggle Dark Mode', action:()=> toggleDarkMode() },
+        { icon:'format_list_bulleted', label:'Add Widget', action:()=> {
+          addWidget('sticky');
+        }},
+        { sep:true },
+        { icon:'grid_view', label:'Reorganize Grid', action:()=> {
+            renderDesktopIcons();
+            showNotif('Desktop', 'Grid reorganized', 'grid_view', 'info');
+        } },
+      ]);
+    }
+  });
+
+  function toggleDarkMode() {
+    const root = document.documentElement;
+    if (state.prefs.theme === 'light') {
+      root.style.setProperty('--surface', '#181c20');
+      root.style.setProperty('--surface-high', '#242a30');
+      root.style.setProperty('--surface-highest', '#2f363d');
+      root.style.setProperty('--on-surface', '#e6edf3');
+      root.style.setProperty('--on-surface-dim', '#8b949e');
+      root.style.setProperty('--outline', '#7a828e');
+      root.style.setProperty('--outline-light', '#30363d');
+      root.style.setProperty('--white', '#0d1117');
+      state.prefs.theme = 'dark';
+    } else {
+      root.style.setProperty('--surface', '#f7f9fe');
+      root.style.setProperty('--surface-high', '#ebeef3');
+      root.style.setProperty('--surface-highest', '#dfe3e8');
+      root.style.setProperty('--on-surface', '#181c20');
+      root.style.setProperty('--on-surface-dim', '#434656');
+      root.style.setProperty('--outline', '#747688');
+      root.style.setProperty('--outline-light', '#c4c5d9');
+      root.style.setProperty('--white', '#ffffff');
+      state.prefs.theme = 'light';
+    }
+    showNotif('Theme', `${state.prefs.theme==='dark'?'Dark':'Light'} mode enabled`, 'contrast', 'info');
+  }
+
+  window.appIconCtx = (e, id, label) => {
+    e.preventDefault();
+    showCtxMenu(e.clientX, e.clientY, [
+      { icon:'open_in_new', label:`Open ${label}`, action:()=>openApp(id) },
+      { sep:true },
+      { icon:'info', label:'App Info', action:()=>showNotif(label,'Double-click to launch','info','info') },
+    ]);
+  };
+
+  // ---- KEYBOARD SHORTCUTS ----
+  document.addEventListener('keydown', e => {
+    if(e.ctrlKey&&e.key==='p') { e.preventDefault(); openCmdPalette(); }
+    if(e.altKey&&e.key==='Tab') { e.preventDefault(); altTabCycle(); }
+    if(e.ctrlKey&&e.key==='w') { e.preventDefault(); if(state.activeWin) closeWindow(state.activeWin); }
+    if(e.key==='Escape') { document.getElementById('cmd-palette-overlay').classList.remove('open'); }
+  });
+
+  function altTabCycle() {
+    const wins = Object.values(state.windows).filter(w=>w.winState!=='minimized');
+    if(!wins.length) return;
+    wins.sort((a,b)=>b.zIndex-a.zIndex);
+    const currIdx = wins.findIndex(w=>w.id===state.activeWin);
+    const nextIdx = (currIdx+1) % wins.length;
+    focusWindow(wins[nextIdx].id);
+  }
+
+  // ---- CLOCK (Top right system, hidden from desktop now, moved to widgets) ----
+  function updateClock() {
+    const now = new Date();
+    const h = now.getHours().toString().padStart(2,'0');
+    const m = now.getMinutes().toString().padStart(2,'0');
+    const s = now.getSeconds().toString().padStart(2,'0');
+    const timeStr = `${h}:${m}`;
+    const timeStrSec = `${h}:${m}:${s}`;
+    const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const dateStr = `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}`;
+    
+    document.getElementById('sys-clock').textContent = timeStr;
+    document.getElementById('taskbar-clock').textContent = timeStrSec;
+
+    // Update clock widget if it exists
+    document.querySelectorAll('.widget-clock').forEach(w => {
+        w.querySelector('.time').textContent = timeStr;
+        w.querySelector('.date').textContent = dateStr;
+    });
+  }
+  setInterval(updateClock, 1000); updateClock();
+
+  // ---- BATTERY SIMULATION ----
+  let battLevel = 87;
+  setInterval(() => {
+    battLevel = Math.max(10, Math.min(100, battLevel + (Math.random()>0.5?1:-1)));
+    const icon = battLevel>75?'battery_full':battLevel>50?'battery_5_bar':battLevel>25?'battery_3_bar':'battery_1_bar';
+    const el = document.getElementById('batt-icon');
+    if(el) el.textContent = icon;
+  }, 15000);
+
+  // ---- THOUGHT CANVAS (Mind Map) ----
+  function launchThoughtCanvas(win) {
+    const body = document.getElementById('body-'+win.id);
+    let nodes = [
+        { id:'n1', text:'Core Objective', x: 200, y: 150, done:false },
+        { id:'n2', text:'Backend Integration', x: 420, y: 100, done:true },
+        { id:'n3', text:'Frontend Architecture', x: 420, y: 220, done:false }
+    ];
+    let links = [ {from:'n1',to:'n2'}, {from:'n1',to:'n3'} ];
+    let connectingFrom = null;
+
+    function renderCanvas() {
+        const html = `
+            <div style="position:relative;width:100%;height:100%;background:rgba(24,28,32,0.02);overflow:hidden" id="canvas-area-${win.id}">
+                <svg style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none" id="canvas-svg-${win.id}">
+                    ${links.map(l => {
+                        const n1=nodes.find(n=>n.id===l.from), n2=nodes.find(n=>n.id===l.to);
+                        if(!n1||!n2) return '';
+                        return `<path d="M ${n1.x+60} ${n1.y+20} C ${n1.x+100} ${n1.y+20}, ${n2.x-40} ${n2.y+20}, ${n2.x} ${n2.y+20}" stroke="var(--outline-light)" stroke-width="3" fill="none"/>`;
+                    }).join('')}
+                </svg>
+                ${nodes.map(n => `
+                    <div class="mindmap-node" id="${n.id}_${win.id}" style="left:${n.x}px;top:${n.y}px;min-width:140px;justify-content:space-between">
+                        <div style="display:flex;align-items:center;gap:8px">
+                            <input type="checkbox" ${n.done?'checked':''} onchange="toggleNode_${win.id}('${n.id}')" style="cursor:pointer;width:14px;height:14px;margin:0">
+                            <span style="${n.done?'text-decoration:line-through;opacity:0.5':''}">${n.text}</span>
+                        </div>
+                        <div style="display:flex;gap:4px">
+                            <span class="ms" title="Link Node" onclick="startLink_${win.id}('${n.id}')" style="${connectingFrom===n.id?'color:var(--accent)':''}">share</span>
+                            <span class="ms" title="Delete" onclick="deleteNode_${win.id}('${n.id}')">close</span>
+                        </div>
+                    </div>
+                `).join('')}
+                <button onclick="newNode_${win.id}()" style="position:absolute;bottom:20px;right:20px;padding:8px 16px;background:var(--primary);color:var(--white);border:2px solid var(--on-surface);border-radius:var(--radius-md);box-shadow:var(--shadow-hard);cursor:pointer;font-family:var(--font-display);font-weight:700">Add Node</button>
+            </div>
+        `;
+        body.innerHTML = html;
+
+        // Make nodes draggable
+        nodes.forEach(n => {
+            const el = document.getElementById(n.id+'_'+win.id);
+            if(!el) return;
+            let drag = false, ox=0, oy=0;
+            el.addEventListener('mousedown', e => {
+                if(e.target.tagName==='SPAN' || e.target.tagName==='INPUT') {
+                    if(e.target.tagName==='SPAN' && connectingFrom && connectingFrom !== n.id) {
+                        links.push({from:connectingFrom, to:n.id});
+                        connectingFrom = null; renderCanvas();
+                    }
+                    return;
+                }
+                drag=true; ox=e.clientX-n.x; oy=e.clientY-n.y;
+                el.style.zIndex=10;
+            });
+            document.addEventListener('mousemove', e => {
+                if(drag) { n.x=e.clientX-ox; n.y=e.clientY-oy; el.style.left=n.x+'px'; el.style.top=n.y+'px'; updateSVG(); }
+            });
+            document.addEventListener('mouseup', () => { drag=false; el.style.zIndex=1; });
+        });
+    }
+
+    function updateSVG() {
+        const svg = document.getElementById('canvas-svg-'+win.id);
+        if(!svg) return;
+        svg.innerHTML = links.map(l => {
+            const n1=nodes.find(n=>n.id===l.from), n2=nodes.find(n=>n.id===l.to);
+            if(!n1||!n2) return '';
+            return `<path d="M ${n1.x+60} ${n1.y+20} C ${n1.x+100} ${n1.y+20}, ${n2.x-40} ${n2.y+20}, ${n2.x} ${n2.y+20}" stroke="var(--primary)" stroke-width="3" fill="none"/>`;
+        }).join('');
+    }
+
+    window[`newNode_${win.id}`] = () => {
+        const txt = prompt('Node Text:');
+        if(txt) { nodes.push({ id:'n'+Date.now(), text:txt, x:100, y:100, done:false }); renderCanvas(); }
+    };
+    window[`deleteNode_${win.id}`] = (id) => {
+        nodes = nodes.filter(n=>n.id!==id);
+        links = links.filter(l=>l.from!==id && l.to!==id);
+        renderCanvas();
+    };
+    window[`startLink_${win.id}`] = (id) => { connectingFrom = connectingFrom === id ? null : id; renderCanvas(); };
+    window[`toggleNode_${win.id}`] = (id) => { const node = nodes.find(n=>n.id===id); if(node) { node.done = !node.done; renderCanvas(); } };
+
+    renderCanvas();
+    state.apps[win.id] = { type:'thoughtcanvas' };
+  }
+
+  // ---- VIRTUAL DESKTOPS ----
+  const workspaces = [{name:'Workspace 1'},{name:'Workspace 2'},{name:'Workspace 3'}];
+  let currentWS = 0;
+  window.switchWorkspace = (i) => {
+    currentWS = i;
+    document.querySelectorAll('.ws-dot').forEach((d,j) => d.classList.toggle('active', j===i));
+    document.querySelectorAll('.topbar-nav span').forEach((d,j) => d.classList.toggle('active', j===i));
+    document.getElementById('ws-label').textContent = workspaces[i].name;
+    showNotif('Workspaces', `Switched to ${workspaces[i].name}`, 'desktop_windows', 'info');
+  };
+
+  // ---- WS SWITCHER VISIBILITY ----
+  let wsSwitcherTimeout;
+  document.addEventListener('mousemove', e => {
+    const sw = document.getElementById('ws-switcher');
+    if(e.clientY > window.innerHeight - 80) {
+      sw.classList.add('visible');
+      clearTimeout(wsSwitcherTimeout);
+      wsSwitcherTimeout = setTimeout(() => sw.classList.remove('visible'), 2000);
+    }
+  });
+
+  // ---- LOCK SCREEN ----
+  window.lockScreen = () => {
+    const overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#0d1117;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px';
+    overlay.innerHTML = `
+      <div style="text-align:center">
+        <div style="font-family:var(--font-display);font-weight:900;font-size:72px;color:white;line-height:1" id="lock-clock">--:--</div>
+        <div style="font-family:var(--font-display);font-weight:600;font-size:16px;color:rgba(255,255,255,0.5);margin-top:8px" id="lock-date">---</div>
+      </div>
+      <div style="margin-top:32px;text-align:center">
+        <span class="ms ms-fill" style="font-size:40px;color:rgba(255,255,255,0.3)">lock</span>
+        <div style="color:rgba(255,255,255,0.5);font-family:var(--font-display);font-size:12px;margin-top:8px">Click anywhere to unlock</div>
+      </div>
+    `;
+    overlay.onclick = () => overlay.remove();
+    document.body.appendChild(overlay);
+    const clkUp = setInterval(() => {
+      if(!document.body.contains(overlay)) { clearInterval(clkUp); return; }
+      const now = new Date();
+      const h = now.getHours().toString().padStart(2,'0');
+      const m = now.getMinutes().toString().padStart(2,'0');
+      const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      overlay.querySelector('#lock-clock').textContent = h+':'+m;
+      overlay.querySelector('#lock-date').textContent = `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}`;
+    }, 100);
+  };
+
+  // ---- TOPBAR SEARCH ----
+  document.getElementById('top-search').addEventListener('focus', openCmdPalette);
+  document.getElementById('top-search').addEventListener('keydown', e => { if(e.key==='Escape') { e.target.blur(); closeCmdPalette({target:document.getElementById('cmd-palette-overlay')}); } });
+
+  // ---- FAB ----
+  window.toggleFab = () => {
+    const fab = document.getElementById('fab');
+    const menu = document.getElementById('fab-menu');
+    fab.classList.toggle('open');
+    menu.classList.toggle('open');
+    if(fab.classList.contains('open')) {
+      document.addEventListener('click', e => {
+        if(!fab.contains(e.target)&&!menu.contains(e.target)) { fab.classList.remove('open'); menu.classList.remove('open'); }
+      }, { once:true });
+    }
+  };
+
+  // ---- UTILS ----
+  function pick(arr) { return arr[Math.floor(Math.random()*arr.length)]; }
+  function escHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  // ---- WIDGETS SYSTEM ----
+  function addWidget(type, x=null, y=null) {
+    const wDiv = document.createElement('div');
+    wDiv.className = `desktop-widget widget-${type}`;
+    const id = 'wid_' + Date.now();
+    wDiv.id = id;
+    
+    const container = document.getElementById('desktop-widgets');
+    const cw = container.clientWidth, ch = container.clientHeight;
+    
+    if (x===null) x = cw - 300 - Math.random()*100;
+    if (y===null) y = 40 + Math.random()*100;
+    
+    wDiv.style.left = x + 'px';
+    wDiv.style.top = y + 'px';
+    wDiv.innerHTML += `<div class="widget-close" onclick="this.parentElement.remove()"><span class="ms">close</span></div>`;
+
+    if(type === 'clock') {
+        const now = new Date();
+        const dateStr = `${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][now.getDay()]}, ${now.getDate()} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][now.getMonth()]}`;
+        wDiv.innerHTML += `
+            <div class="time">${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}</div>
+            <div class="date">${dateStr}</div>
+        `;
+    }
+    else if(type === 'cpu') {
+        wDiv.innerHTML += `
+            <div class="title">CPU Load</div>
+            <div class="dial"><div class="dial-fill"></div><div class="pct">0%</div></div>
+        `;
+        setInterval(() => {
+            if(!document.body.contains(wDiv)) return;
+            const use = Math.floor(Math.random()*60 + 10);
+            wDiv.querySelector('.pct').textContent = use + '%';
+        }, 2000);
+    }
+    else if(type === 'sticky') {
+        wDiv.innerHTML += `<textarea placeholder="Write a quick note here..."></textarea>`;
+    }
+
+    container.appendChild(wDiv);
+
+    // Draggable
+    let isDrag = false, ox = 0, oy = 0;
+    wDiv.addEventListener('mousedown', (e) => {
+        if(e.target.tagName==='TEXTAREA'||e.target.classList.contains('widget-close')||e.target.parentElement.classList.contains('widget-close')) return;
+        isDrag = true;
+        ox = e.clientX - wDiv.offsetLeft;
+        oy = e.clientY - wDiv.offsetTop;
+        wDiv.classList.add('dragging');
+        e.preventDefault();
+    });
+    document.addEventListener('mousemove', (e) => {
+        if(!isDrag) return;
+        wDiv.style.left = (e.clientX - ox) + 'px';
+        wDiv.style.top = (e.clientY - oy) + 'px';
+    });
+    document.addEventListener('mouseup', () => {
+        if(!isDrag) return;
+        isDrag = false;
+        wDiv.classList.remove('dragging');
+    });
+  }
+
+  // ---- PARTICLE BACKGROUND ----
+  function initParticleBg() {
+    const cvs = document.getElementById('particle-bg');
+    if(!cvs) return;
+    const ctx = cvs.getContext('2d');
+    let w = cvs.width = window.innerWidth;
+    let h = cvs.height = window.innerHeight;
+
+    window.addEventListener('resize', () => { w = cvs.width = window.innerWidth; h = cvs.height = window.innerHeight; });
+
+    const particles = [];
+    for(let i=0; i<60; i++) {
+        particles.push({
+            x: Math.random() * w, y: Math.random() * h,
+            vx: (Math.random() - 0.5) * 0.4, vy: (Math.random() - 0.5) * 0.4,
+            baseVx: 0, baseVy: 0, rad: Math.random() * 2 + 1
+        });
+    }
+
+    let mx = w/2, my = h/2;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+
+    function draw() {
+        ctx.clearRect(0, 0, w, h);
+        const col = state.prefs.theme === 'dark' ? 'rgba(230, 237, 243, 0.1)' : 'rgba(0, 64, 224, 0.12)';
+        const lineCol = state.prefs.theme === 'dark' ? 'rgba(230, 237, 243, 0.05)' : 'rgba(0, 64, 224, 0.05)';
+
+        for(let i=0; i<particles.length; i++) {
+            const p = particles[i];
+            const dx = mx - p.x, dy = my - p.y;
+            const dist = Math.sqrt(dx*dx + dy*dy);
+            
+            p.vx = p.vx * 0.98 + (dist < 200 ? (dx / dist) * 0.02 : 0) + (Math.random()-0.5)*0.02;
+            p.vy = p.vy * 0.98 + (dist < 200 ? (dy / dist) * 0.02 : 0) + (Math.random()-0.5)*0.02;
+            
+            p.vx = Math.max(-1, Math.min(1, p.vx));
+            p.vy = Math.max(-1, Math.min(1, p.vy));
+
+            p.x += p.vx; p.y += p.vy;
+
+            if(p.x < 0) p.x = w; if(p.x > w) p.x = 0;
+            if(p.y < 0) p.y = h; if(p.y > h) p.y = 0;
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.rad, 0, Math.PI*2);
+            ctx.fillStyle = col;
+            ctx.fill();
+
+            for(let j=i+1; j<particles.length; j++) {
+                const p2 = particles[j];
+                const d2 = Math.sqrt((p.x-p2.x)**2 + (p.y-p2.y)**2);
+                if(d2 < 120) {
+                    ctx.beginPath();
+                    ctx.moveTo(p.x, p.y);
+                    ctx.lineTo(p2.x, p2.y);
+                    ctx.strokeStyle = lineCol;
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                }
+            }
+        }
+        requestAnimationFrame(draw);
+    }
+    draw();
+  }
+
+  // ---- INIT ----
+  function init() {
+    initWS();
+    initFS();
+    loadPrefs();
+    if(state.prefs.accent !== '#0040e0') document.documentElement.style.setProperty('--primary', state.prefs.accent);
+    if(state.prefs.theme === 'dark') { state.prefs.theme = 'light'; toggleDarkMode(); } // Trigger dark logic if needed
+    renderDesktopIcons();
+
+    // Init new components
+    initParticleBg();
+    addWidget('clock', window.innerWidth - 240, 40);
+    addWidget('cpu', window.innerWidth - 240, 160);
+
+    // Welcome notification after short delay
+    setTimeout(() => showNotif('TactileOS','System ready. Press Ctrl+P for command palette.','check_circle','success',6000), 1000);
+    setTimeout(() => showNotif('Architect AI','Online and ready to assist you.','smart_toy','info',5000), 2500);
+
+    // Boot sequence — open terminal demo
+    // Auto-open AI to match screenshot
+    openApp('ai');
+  }
+
+  return { openApp, closeWindow, minimizeWindow, maximizeWindow, focusWindow, showNotif, dismissNotif, toggleApp, createWindow, toggleNotifCenter, state };
+})();
+
+// Boot
+OS.openApp && setTimeout(() => { OS.state ? console.log('Boot sequence active') : null; }, 0);
+</script>
+</body>
+</html>
